@@ -1,0 +1,8 @@
+    function updateUI() {
+      document.getElementById('bal').innerText = balance.toLocaleString();
+      document.getElementById('energyVal').innerText = energy;
+      document.getElementById('energyBar').style.width = (energy / maxEnergy * 100) + '%';
+    }
+  </script>
+</body>
+</html>
