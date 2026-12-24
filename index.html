@@ -90,9 +90,13 @@ let e = +(localStorage.getItem('e') || 100);
 ui();
 
 let AdController = null;
-if (window.Adsgram) {
-  AdController = window.Adsgram.init({ blockId: "67576" });
+function initAds() {
+  if (window.Adsgram && !AdController) {
+    AdController = window.Adsgram.init({ blockId: "67576" });
+  }
 }
+initAds();
+window.addEventListener('load', initAds);
 
 setInterval(function() {
   if (e < 100) { e++; save(); ui(); }
@@ -121,6 +125,7 @@ document.getElementById('coinBtn').addEventListener('click', function(ev) {
 document.getElementById('adBtn').addEventListener('click', ad);
 
 function ad() {
+  initAds();
   if (AdController) {
     AdController.show().then(function() {
       b += 500;
