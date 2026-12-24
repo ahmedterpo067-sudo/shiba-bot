@@ -1,11 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Shiba Rewards</title>
-<script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 body{font-family:sans-serif;background:radial-gradient(circle at top,#2a1808 0%,#0d0d0d 75%);color:#fff;margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden}
@@ -40,7 +38,7 @@ body{font-family:sans-serif;background:radial-gradient(circle at top,#2a1808 0%,
 
 <div id="p-tap" class="page active">
   <div class="tap-area" id="area">
-    <div class="coin" onclick="tap(event)">
+    <div class="coin" id="coinBtn">
       <div style="font-size:80px;line-height:1">🐕</div>
       <div style="font-weight:bold;margin-top:5px">اضغط +10</div>
     </div>
@@ -50,7 +48,7 @@ body{font-family:sans-serif;background:radial-gradient(circle at top,#2a1808 0%,
       <span>⚡ الطاقة</span><span><span id="ev">100</span> / 100</span>
     </div>
     <div class="pbg"><div class="pfill" id="eb"></div></div>
-    <button class="adbtn" onclick="ad()">🎬 شاهد إعلان (+500 SHIB + شحن كامل ⚡)</button>
+    <button class="adbtn" id="adBtn">🎬 شاهد إعلان (+500 SHIB + شحن كامل ⚡)</button>
   </div>
 </div>
 
@@ -77,40 +75,79 @@ body{font-family:sans-serif;background:radial-gradient(circle at top,#2a1808 0%,
 </div>
 
 <script>
-const tg=window.Telegram.WebApp;tg.expand();
-let b=+(localStorage.getItem('b')||0),e=+(localStorage.getItem('e')||100);
+let b = +(localStorage.getItem('b') || 0);
+let e = +(localStorage.getItem('e') || 100);
 ui();
-setInterval(()=>{if(e<100){e++;save();ui()}},2000);
-function tap(ev){
-  if(e<=0)return tg.showAlert("انتهت الـ 100 ضغطة! شاهد إعلاناً للشحن الفوري +500 SHIB.");
-  e--;b+=10;save();ui();
-  if(tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');
-  let d=document.createElement('div');d.className='fnum';d.innerText='+10';
-  let r=document.getElementById('area').getBoundingClientRect();
-  d.style.left=((ev.clientX||r.width/2)-r.left)+'px';
-  d.style.top=((ev.clientY||r.height/2)-r.top)+'px';
+
+setInterval(function() {
+  if (e < 100) { e++; save(); ui(); }
+}, 2000);
+
+document.getElementById('coinBtn').addEventListener('click', function(ev) {
+  if (e <= 0) {
+    alert("انتهت الـ 100 ضغطة! شاهد إعلاناً للشحن الفوري +500 SHIB.");
+    return;
+  }
+  e--;
+  b += 10;
+  save();
+  ui();
+  if (navigator.vibrate) navigator.vibrate(25);
+  let d = document.createElement('div');
+  d.className = 'fnum';
+  d.innerText = '+10';
+  let r = document.getElementById('area').getBoundingClientRect();
+  d.style.left = ((ev.clientX || r.width / 2) - r.left) + 'px';
+  d.style.top = ((ev.clientY || r.height / 2) - r.top) + 'px';
   document.getElementById('area').appendChild(d);
-  setTimeout(()=>d.remove(),800);
+  setTimeout(function() { d.remove(); }, 800);
+});
+
+document.getElementById('adBtn').addEventListener('click', ad);
+
+function ad() {
+  b += 500;
+  e = 100;
+  save();
+  ui();
+  alert("🎉 حصلت على 500 SHIB وتم شحن الطاقة بالكامل!");
 }
-function ad(){b+=500;e=100;save();ui();tg.showAlert("🎉 حصلت على 500 SHIB وتم شحن الطاقة بالكامل!");}
-function task(x){b+=x;save();ui();tg.showAlert("✅ تمت إضافة "+x+" SHIB!");}
-function wit(){
-  let m=document.getElementById('wm').value.trim(),a=+document.getElementById('wa').value;
-  if(!m)return tg.showAlert("أدخل بيانات المحفظة أولاً.");
-  if(!a||a<20000)return tg.showAlert("الحد الأدنى للسحب 20,000 SHIB.");
-  if(a>b)return tg.showAlert("رصيدك لا يكفي.");
-  b-=a;save();ui();tg.showAlert("🚀 تم إرسال طلب سحب "+a.toLocaleString()+" SHIB بنجاح!");
+
+function task(x) {
+  b += x;
+  save();
+  ui();
+  alert("✅ تمت إضافة " + x + " SHIB!");
 }
-function go(p,el){
-  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
-  document.getElementById('p-'+p).classList.add('active');el.classList.add('active');
+
+function wit() {
+  let m = document.getElementById('wm').value.trim();
+  let a = +document.getElementById('wa').value;
+  if (!m) return alert("أدخل بيانات المحفظة أولاً.");
+  if (!a || a < 20000) return alert("الحد الأدنى للسحب 20,000 SHIB.");
+  if (a > b) return alert("رصيدك لا يكفي.");
+  b -= a;
+  save();
+  ui();
+  alert("🚀 تم إرسال طلب سحب " + a.toLocaleString() + " SHIB بنجاح!");
 }
-function save(){localStorage.setItem('b',b);localStorage.setItem('e',e)}
-function ui(){
-  document.getElementById('bal').innerText=b.toLocaleString();
-  document.getElementById('ev').innerText=e;
-  document.getElementById('eb').style.width=e+'%';
+
+function go(p, el) {
+  document.querySelectorAll('.page').forEach(function(x) { x.classList.remove('active'); });
+  document.querySelectorAll('.ni').forEach(function(x) { x.classList.remove('active'); });
+  document.getElementById('p-' + p).classList.add('active');
+  el.classList.add('active');
+}
+
+function save() {
+  localStorage.setItem('b', b);
+  localStorage.setItem('e', e);
+}
+
+function ui() {
+  document.getElementById('bal').innerText = b.toLocaleString();
+  document.getElementById('ev').innerText = e;
+  document.getElementById('eb').style.width = e + '%';
 }
 </script>
 </body>
