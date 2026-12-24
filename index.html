@@ -4,15 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Shiba Rewards</title>
+<script src="https://adsgram.ai"></script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 body{font-family:sans-serif;background:radial-gradient(circle at top,#2a1808 0%,#0d0d0d 75%);color:#fff;margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-.header{text-align:center;padding:20px 15px 10px}
-.bal{font-size:38px;font-weight:800;color:#f59e0b}
+.header{text-align:center;padding:18px 15px 8px}
+.bal{font-size:36px;font-weight:800;color:#f59e0b}
 .page{display:none;flex:1;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 20px 85px;overflow-y:auto}
 .page.active{display:flex}
 .tap-area{flex:1;display:flex;align-items:center;justify-content:center;position:relative;width:100%}
-.coin{width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,#f59e0b 0%,#b45309 85%);border:8px solid #fbbf24;box-shadow:0 0 30px rgba(245,158,11,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform .08s}
+.coin{width:205px;height:205px;border-radius:50%;background:radial-gradient(circle,#f59e0b 0%,#b45309 85%);border:8px solid #fbbf24;box-shadow:0 0 30px rgba(245,158,11,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform .08s}
 .coin:active{transform:scale(.92)}
 .fnum{position:absolute;font-size:26px;font-weight:bold;color:#fbbf24;pointer-events:none;animation:up .8s ease-out forwards}
 @keyframes up{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-90px)}}
@@ -21,12 +22,12 @@ body{font-family:sans-serif;background:radial-gradient(circle at top,#2a1808 0%,
 .pfill{height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);transition:width .2s}
 .adbtn{width:100%;margin-top:10px;padding:11px;border-radius:10px;border:none;background:#10b981;color:#fff;font-weight:bold;font-size:14px;cursor:pointer}
 .card{width:100%;background:#1e1e1e;border:1px solid #333;border-radius:16px;padding:16px;margin-bottom:12px;text-align:right}
-.card h3{margin:0 0 8px;color:#fbbf24}
+.card h3{margin:0 0 8px;color:#fbbf24;font-size:16px}
 .card p{margin:0 0 12px;font-size:13px;color:#ccc}
 .btn{width:100%;padding:13px;border-radius:12px;border:none;background:#f59e0b;color:#000;font-weight:bold;font-size:15px;cursor:pointer}
 .inp{width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#141414;color:#fff;margin-bottom:10px}
 .nav{position:fixed;bottom:0;left:0;right:0;height:70px;background:#161616;border-top:1px solid #2a2a2a;display:flex;justify-content:space-around;align-items:center}
-.ni{flex:1;text-align:center;color:#888;font-size:12px;cursor:pointer;padding:6px}
+.ni{flex:1;text-align:center;color:#888;font-size:11px;cursor:pointer;padding:6px}
 .ni.active{color:#f59e0b;font-weight:bold}
 </style>
 </head>
@@ -39,7 +40,7 @@ body{font-family:sans-serif;background:radial-gradient(circle at top,#2a1808 0%,
 <div id="p-tap" class="page active">
   <div class="tap-area" id="area">
     <div class="coin" id="coinBtn">
-      <div style="font-size:80px;line-height:1">🐕</div>
+      <div style="font-size:78px;line-height:1">🐕</div>
       <div style="font-weight:bold;margin-top:5px">اضغط +10</div>
     </div>
   </div>
@@ -48,30 +49,39 @@ body{font-family:sans-serif;background:radial-gradient(circle at top,#2a1808 0%,
       <span>⚡ الطاقة</span><span><span id="ev">100</span> / 100</span>
     </div>
     <div class="pbg"><div class="pfill" id="eb"></div></div>
-    <button class="adbtn" id="adBtn">🎬 شاهد إعلان (+500 SHIB + شحن كامل ⚡)</button>
+    <button class="adbtn" id="adBtn">🎬 شاهد فيديو إعلاني (+500 SHIB + شحن ⚡)</button>
   </div>
 </div>
 
 <div id="p-vid" class="page" style="justify-content:flex-start">
-  <div class="card"><h3>🎬 إعلان سريع</h3><p>شاهد إعلاناً واحصل على +500 SHIB وشحن الطاقة.</p><button class="btn" onclick="ad()">مشاهدة (+500 SHIB)</button></div>
-  <div class="card"><h3>📺 فيديو يوتيوب</h3><p>شاهد الفيديو للنهاية للحصول على المكافأة.</p><button class="btn" onclick="task(1000)">مشاهدة (+1,000 SHIB)</button></div>
-  <div class="card"><h3>📢 قناة البوت</h3><p>اشترك في قناتنا الرسمية.</p><button class="btn" onclick="task(1500)">اشتراك (+1,500 SHIB)</button></div>
+  <div class="card"><h3>🎬 مشاهدة فيديو إعلاني 1</h3><p>شاهد الإعلان للنهاية واحصل على +500 SHIB وشحن الطاقة.</p><button class="btn" onclick="ad()">مشاهدة (+500 SHIB)</button></div>
+  <div class="card"><h3>📺 مشاهدة فيديو إعلاني 2</h3><p>شاهد فيديو إضافي واحصل على مكافأة فورية.</p><button class="btn" onclick="ad()">مشاهدة (+500 SHIB)</button></div>
+</div>
+
+<div id="p-ref" class="page" style="justify-content:flex-start">
+  <div class="card">
+    <h3>👥 ادعُ أصدقاءك واربح</h3>
+    <p>احصل على <b>+500 SHIB</b> مقابل كل صديق ينضم إلى البوت عبر رابطك الخاص!</p>
+    <input id="refLink" class="inp" readonly value="https://t.me">
+    <button class="btn" onclick="copyRef()">📋 نسخ رابط الإحالة (+500 SHIB)</button>
+  </div>
 </div>
 
 <div id="p-wit" class="page" style="justify-content:flex-start">
   <div class="card">
     <h3>💸 سحب الأرباح (SHIB)</h3>
-    <p>الحد الأدنى للسحب <b>20,000 SHIB</b> عبر Binance Pay أو FaucetPay.</p>
+    <p>الحد الأدنى للسحب <b>50,000 SHIB</b> عبر Binance Pay أو FaucetPay.</p>
     <input id="wm" class="inp" placeholder="Binance ID أو إيميل FaucetPay">
-    <input id="wa" type="number" class="inp" placeholder="الكمية (مثال: 20000)">
+    <input id="wa" type="number" class="inp" placeholder="الكمية (مثال: 50000)">
     <button class="btn" onclick="wit()">تأكيد السحب</button>
   </div>
 </div>
 
 <div class="nav">
-  <div class="ni active" onclick="go('tap',this)"><div style="font-size:22px">👆</div>النقر</div>
-  <div class="ni" onclick="go('vid',this)"><div style="font-size:22px">🎬</div>الفيديوهات</div>
-  <div class="ni" onclick="go('wit',this)"><div style="font-size:22px">💳</div>السحب</div>
+  <div class="ni active" onclick="go('tap',this)"><div style="font-size:20px">👆</div>النقر</div>
+  <div class="ni" onclick="go('vid',this)"><div style="font-size:20px">🎬</div>الفيديوهات</div>
+  <div class="ni" onclick="go('ref',this)"><div style="font-size:20px">👥</div>الإحالة</div>
+  <div class="ni" onclick="go('wit',this)"><div style="font-size:20px">💳</div>السحب</div>
 </div>
 
 <script>
@@ -79,13 +89,18 @@ let b = +(localStorage.getItem('b') || 0);
 let e = +(localStorage.getItem('e') || 100);
 ui();
 
+let AdController = null;
+if (window.Adsgram) {
+  AdController = window.Adsgram.init({ blockId: "67576" });
+}
+
 setInterval(function() {
   if (e < 100) { e++; save(); ui(); }
 }, 2000);
 
 document.getElementById('coinBtn').addEventListener('click', function(ev) {
   if (e <= 0) {
-    alert("انتهت الـ 100 ضغطة! شاهد إعلاناً للشحن الفوري +500 SHIB.");
+    alert("انتهت الـ 100 ضغطة! شاهد فيديو إعلانياً للشحن الفوري +500 SHIB.");
     return;
   }
   e--;
@@ -106,25 +121,33 @@ document.getElementById('coinBtn').addEventListener('click', function(ev) {
 document.getElementById('adBtn').addEventListener('click', ad);
 
 function ad() {
-  b += 500;
-  e = 100;
-  save();
-  ui();
-  alert("🎉 حصلت على 500 SHIB وتم شحن الطاقة بالكامل!");
+  if (AdController) {
+    AdController.show().then(function() {
+      b += 500;
+      e = 100;
+      save();
+      ui();
+      alert("🎉 تمت مشاهدة الفيديو! حصلت على 500 SHIB وشحن الطاقة بالكامل.");
+    }).catch(function() {
+      alert("⚠️ لم يتم إكمال الإعلان أو لا تتوفر إعلانات حالياً، حاول مرة أخرى.");
+    });
+  } else {
+    alert("⚠️ جاري تحميل الإعلانات، يرجى المحاولة بعد لحظات.");
+  }
 }
 
-function task(x) {
-  b += x;
-  save();
-  ui();
-  alert("✅ تمت إضافة " + x + " SHIB!");
+function copyRef() {
+  let inp = document.getElementById('refLink');
+  inp.select();
+  navigator.clipboard.writeText(inp.value);
+  alert("✅ تم نسخ رابط الإحالة! ستحصل على 500 SHIB عن كل صديق ينضم.");
 }
 
 function wit() {
   let m = document.getElementById('wm').value.trim();
   let a = +document.getElementById('wa').value;
   if (!m) return alert("أدخل بيانات المحفظة أولاً.");
-  if (!a || a < 20000) return alert("الحد الأدنى للسحب 20,000 SHIB.");
+  if (!a || a < 50000) return alert("الحد الأدنى للسحب 50,000 SHIB.");
   if (a > b) return alert("رصيدك لا يكفي.");
   b -= a;
   save();
