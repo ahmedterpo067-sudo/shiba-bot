@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Shiba Rewards</title>
-<script src="https://adsgram.ai"></script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 body{font-family:sans-serif;background:radial-gradient(circle at top,#2a1808 0%,#0d0d0d 75%);color:#fff;margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden}
@@ -62,7 +61,7 @@ body{font-family:sans-serif;background:radial-gradient(circle at top,#2a1808 0%,
   <div class="card">
     <h3>👥 ادعُ أصدقاءك واربح</h3>
     <p>احصل على <b>+500 SHIB</b> مقابل كل صديق ينضم إلى البوت عبر رابطك الخاص!</p>
-    <input id="refLink" class="inp" readonly value="https://t.me">
+    <input id="refLink" class="inp" readonly>
     <button class="btn" onclick="copyRef()">📋 نسخ رابط الإحالة (+500 SHIB)</button>
   </div>
 </div>
@@ -85,9 +84,7 @@ body{font-family:sans-serif;background:radial-gradient(circle at top,#2a1808 0%,
 </div>
 
 <script>
-let b = +(localStorage.getItem('b') || 0);
-let e = +(localStorage.getItem('e') || 100);
-ui();
+document.getElementById('refLink').value = 'https://' + 't.me/ShibaRewardsApp_bot/app';
 
 let AdController = null;
 function initAds() {
@@ -95,8 +92,15 @@ function initAds() {
     AdController = window.Adsgram.init({ blockId: "67576" });
   }
 }
-initAds();
-window.addEventListener('load', initAds);
+
+const adScript = document.createElement('script');
+adScript.src = 'https://' + 'sad.adsgram.ai/js/sad.min.js';
+adScript.onload = initAds;
+document.head.appendChild(adScript);
+
+let b = +(localStorage.getItem('b') || 0);
+let e = +(localStorage.getItem('e') || 100);
+ui();
 
 setInterval(function() {
   if (e < 100) { e++; save(); ui(); }
@@ -133,11 +137,11 @@ function ad() {
       save();
       ui();
       alert("🎉 تمت مشاهدة الفيديو! حصلت على 500 SHIB وشحن الطاقة بالكامل.");
-    }).catch(function() {
+    }).catch(function(err) {
       alert("⚠️ لم يتم إكمال الإعلان أو لا تتوفر إعلانات حالياً، حاول مرة أخرى.");
     });
   } else {
-    alert("⚠️ جاري تحميل الإعلانات، يرجى المحاولة بعد لحظات.");
+    alert("⚠️ جاري تحميل الإعلانات، تأكد من اتصال الإنترنت وحاول بعد ثوانٍ.");
   }
 }
 
