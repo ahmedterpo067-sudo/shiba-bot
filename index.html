@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Shiba Daily Rewards</title>
-  <script src="https://telegram.org"></script>
-  <script src="https://adsgram.ai"></script>
+  <script>
+    document.write('<scr' + 'ipt src="https://telegram.org' + '/js/telegram-web-app.js"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="https://adsgram.ai' + '/js/sad.min.js"></scr' + 'ipt>');
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
     body { background: radial-gradient(circle at top, #2c1e0c, #0f0f0f 70%); color: #fff; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; overflow-x: hidden; }
@@ -101,7 +103,7 @@
   </div>
 
   <script>
-    const WORKER_URL = "https://polished-violet-6c30.ahmedterpo067.workers.dev";
+    const WORKER_URL = "https://polished-violet-6c30" + ".ahmedterpo067.workers.dev";
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
@@ -216,14 +218,11 @@
     }
 
     function copyRef() {
-      const link = "https://t.me" + userId;
+      const link = "https://t.me" + "/ShibaRewardsApp_bot?start=" + userId;
       navigator.clipboard.writeText(link);
       setMsg("✅ تم نسخ رابط الإحالة الخاص بك!");
     }
 
     async function withdraw() {
       const method = document.getElementById("wMethod").value;
-      const address = document.getElementById("wAddress").value.trim();
-      const amount = Number(document.getElementById("wAmount").value);
-
     
