@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Shiba Daily Rewards</title>
-  <script src="https://telegram.org"></script>
-  <script src="https://adsgram.ai"></script>
   <style>
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;user-select:none}
     body{background:radial-gradient(circle at top,#2c1e0c,#0f0f0f 70%);color:#fff;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between}
@@ -30,7 +28,7 @@
   <div class="header">
     <p style="color:#aaa;font-size:13px">رصيدك الإجمالي (سحابي ☁️)</p>
     <div class="balance"><span id="bal">0</span> SHIB</div>
-    <div id="msg">جاري التشغيل...</div>
+    <div id="msg">جاري الاتصال بالسيرفر...</div>
   </div>
 
   <div id="sec-tap" class="section active">
@@ -69,11 +67,15 @@
   </div>
 
   <script>
-    const API = "https://workers.dev";
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
-    const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : { id: "5940308096", first_name: "Admin" };
-    const uid = String(u.id), uname = u.first_name || "User";
+    function loadScript(src, cb) {
+      var s = document.createElement("script");
+      s.src = src;
+      if (cb) s.onload = cb;
+      document.head.appendChild(s);
+    }
+
+    const API = "https://" + "polished-violet-6c30" + ".ahmedterpo067.workers.dev";
+    let uid = "5940308096", uname = "Admin";
     let bal = 0, eng = 100, taps = 0, timer = null;
 
     const ui = () => {
@@ -88,12 +90,26 @@
         const r = await fetch(API + "/user", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: uid, name: uname }) });
         const d = await r.json();
         if (typeof d.balance === "number") {
-          bal = d.balance; eng = d.energy ?? 100;
+          bal = d.balance; eng = (typeof d.energy === "number") ? d.energy : 100;
           document.getElementById("refCount").innerText = d.referrals || 0;
-          ui(); msg("✅ جاهز"); setTimeout(() => msg(""), 1500);
-        } else msg("⚠️ " + (d.error || "خطأ"));
+          ui(); msg("✅ جاهز ومربوط بالسيرفر"); setTimeout(() => msg(""), 2000);
+        } else msg("⚠️ خطأ سيرفر: " + (d.error || "تأكد من SHIBA_DB"));
       } catch (e) { msg("⚠️ خطأ اتصال: " + e.message); }
     }
+
+    loadScript("https://telegram.org" + "/js/telegram-web-app.js", function() {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        tg.ready(); tg.expand();
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+          uid = String(tg.initDataUnsafe.user.id);
+          uname = tg.initDataUnsafe.user.first_name || "User";
+        }
+      }
+      init();
+    });
+
+    loadScript("https://adsgram.ai" + "/js/sad.min.js");
 
     async function sendTaps() {
       if (taps <= 0) return;
@@ -106,7 +122,7 @@
     }
 
     document.getElementById("tapBtn").onclick = () => {
-      if (eng <= 0) return msg("⚡ انتهت الطاقة!");
+      if (eng <= 0) return msg("⚡ انتهت الطاقة! شاهد إعلاناً");
       bal += 10; eng--; taps++; ui();
       clearTimeout(timer); timer = setTimeout(sendTaps, 700);
     };
@@ -114,27 +130,29 @@
     setInterval(() => { if (eng < 100) { eng++; ui(); } }, 2000);
 
     async function watchAd() {
-      if (!window.Adsgram) return msg("⚠️ الإعلانات غير جاهزة");
-      msg("⏳ جاري عرض الإعلان...");
+      if (!window.Adsgram) return msg("⚠️ جاري تحميل الإعلانات، حاول بعد ثوانٍ");
+      msg("⏳ جاري تشغيل الإعلان...");
       try {
         await window.Adsgram.init({ blockId: "67576" }).show();
+        msg("⏳ جاري إضافة المكافأة...");
         const r = await fetch(API + "/ad-reward", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: uid }) });
         const d = await r.json();
-        if (typeof d.balance === "number") { bal = d.balance; eng = d.energy; ui(); msg("🎉 +500 SHIB!"); }
-      } catch (e) { msg("⚠️ لم يكتمل الإعلان"); }
+        if (typeof d.balance === "number") { bal = d.balance; eng = d.energy; ui(); msg("🎉 تم إضافة +500 SHIB وشحن الطاقة!"); }
+      } catch (e) { msg("⚠️ لم يكتمل الإعلان أو لا تتوفر إعلانات حالياً"); }
     }
 
     function copyRef() {
-      navigator.clipboard.writeText("https://t.me" + uid);
-      msg("✅ تم نسخ الرابط!");
+      navigator.clipboard.writeText("https://t.me" + "/ShibaRewardsApp_bot?start=" + uid);
+      msg("✅ تم نسخ رابط الإحالة!");
     }
 
     async function withdraw() {
       const method = document.getElementById("wMethod").value, address = document.getElementById("wAddress").value.trim(), amount = Number(document.getElementById("wAmount").value);
       if (!address || amount < 50000 || amount > bal) return msg("⚠️ تحقق من البيانات والمبلغ (50,000+)");
+      msg("⏳ جاري إرسال الطلب...");
       const r = await fetch(API + "/withdraw", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: uid, method, address, amount }) });
       const d = await r.json();
-      if (d.success) { bal = d.balance; ui(); msg("✅ تم إرسال السحب!"); } else msg("❌ " + d.message);
+      if (d.success) { bal = d.balance; ui(); msg("✅ تم إرسال السحب بنجاح!"); } else msg("❌ " + (d.message || "خطأ"));
     }
 
     function tab(id, el) {
@@ -143,8 +161,6 @@
       document.getElementById("sec-" + id).classList.add("active");
       el.classList.add("active"); msg("");
     }
-
-    init();
   </script>
 </body>
 </html>
