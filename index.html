@@ -102,10 +102,10 @@
 
   <script>
     const WORKER_URL = "https://polished-violet-6c30.ahmedterpo067.workers.dev";
-    const tg = window.Telegram?.WebApp;
+    const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    const userObj = tg?.initDataUnsafe?.user || { id: "5940308096", first_name: "Admin" };
+    const userObj = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : { id: "5940308096", first_name: "Admin" };
     const userId = String(userObj.id);
     const userName = userObj.first_name || "User";
 
@@ -126,15 +126,15 @@
 
     async function loadUser() {
       try {
-        const res = await fetch(`${WORKER_URL}/user`, {
+        const res = await fetch(WORKER_URL + "/user", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId, name: userName })
+          body: JSON.stringify({ userId: userId, name: userName })
         });
         const data = await res.json();
         if (data && typeof data.balance === "number") {
           balance = data.balance;
-          energy = data.energy ?? 100;
+          energy = (typeof data.energy === "number") ? data.energy : 100;
           document.getElementById("refCount").innerText = data.referrals || 0;
           updateUI();
           setMsg("");
@@ -149,10 +149,10 @@
       const tapsToSend = pendingTaps;
       pendingTaps = 0;
       try {
-        const res = await fetch(`${WORKER_URL}/tap`, {
+        const res = await fetch(WORKER_URL + "/tap", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId, taps: tapsToSend })
+          body: JSON.stringify({ userId: userId, taps: tapsToSend })
         });
         const data = await res.json();
         if (data && typeof data.balance === "number") {
@@ -165,7 +165,7 @@
       }
     }
 
-    document.getElementById("tapBtn").addEventListener("click", () => {
+    document.getElementById("tapBtn").addEventListener("click", function() {
       if (energy <= 0) {
         setMsg("⚡ انتهت الطاقة! شاهد إعلاناً للشحن فوراً");
         return;
@@ -178,7 +178,7 @@
       syncTimer = setTimeout(syncTaps, 800);
     });
 
-    setInterval(() => {
+    setInterval(function() {
       if (energy < 100) {
         energy++;
         updateUI();
@@ -196,12 +196,12 @@
         return;
       }
       setMsg("⏳ جاري تحميل الإعلان...");
-      AdController.show().then(async () => {
+      AdController.show().then(async function() {
         setMsg("⏳ جاري إضافة المكافأة لحسابك...");
-        const res = await fetch(`${WORKER_URL}/ad-reward`, {
+        const res = await fetch(WORKER_URL + "/ad-reward", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId })
+          body: JSON.stringify({ userId: userId })
         });
         const data = await res.json();
         if (data && typeof data.balance === "number") {
@@ -210,13 +210,13 @@
           updateUI();
           setMsg("🎉 تم إضافة +500 SHIB وشحن الطاقة 100%!");
         }
-      }).catch(() => {
+      }).catch(function() {
         setMsg("⚠️ لم يكتمل الإعلان أو لا تتوفر إعلانات حالياً");
       });
     }
 
     function copyRef() {
-      const link = `https://t.me{userId}`;
+      const link = "https://t.me" + userId;
       navigator.clipboard.writeText(link);
       setMsg("✅ تم نسخ رابط الإحالة الخاص بك!");
     }
@@ -226,6 +226,4 @@
       const address = document.getElementById("wAddress").value.trim();
       const amount = Number(document.getElementById("wAmount").value);
 
-      if (!address) return setMsg("⚠️ أدخل عنوان المحفظة أو الآيدي أولاً");
-      if (amount < 50000) return setMsg("⚠️ الحد الأدنى للسحب هو 50,000 SHIB");
     
