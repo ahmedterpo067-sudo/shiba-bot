@@ -1,190 +1,156 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Shiba Rewards</title>
-<script>
-  document.write('<scr'+'ipt src="' + ['https:/','telegram.org','js','telegram-web-app.js'].join('/') + '"></scr'+'ipt>');
-  document.write('<scr'+'ipt src="' + ['https:/','sad.adsgram.ai','js','sad.min.js'].join('/') + '"></scr'+'ipt>');
-</script>
-<style>
-*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
-body{font-family:sans-serif;background:radial-gradient(circle at top,#2a1808 0%,#0d0d0d 75%);color:#fff;margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-.header{text-align:center;padding:18px 15px 8px}
-.bal{font-size:36px;font-weight:800;color:#f59e0b}
-.page{display:none;flex:1;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 20px 85px;overflow-y:auto}
-.page.active{display:flex}
-.tap-area{flex:1;display:flex;align-items:center;justify-content:center;position:relative;width:100%}
-.coin{width:205px;height:205px;border-radius:50%;background:radial-gradient(circle,#f59e0b 0%,#b45309 85%);border:8px solid #fbbf24;box-shadow:0 0 30px rgba(245,158,11,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform .08s}
-.coin:active{transform:scale(.92)}
-.fnum{position:absolute;font-size:26px;font-weight:bold;color:#fbbf24;pointer-events:none;animation:up .8s ease-out forwards}
-@keyframes up{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-90px)}}
-.ebox{width:100%;background:rgba(255,255,255,.06);padding:12px 15px;border-radius:16px;border:1px solid rgba(255,255,255,.1)}
-.pbg{width:100%;height:12px;background:#222;border-radius:10px;overflow:hidden;margin-top:8px}
-.pfill{height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);transition:width .2s}
-.adbtn{width:100%;margin-top:10px;padding:11px;border-radius:10px;border:none;background:#10b981;color:#fff;font-weight:bold;font-size:14px;cursor:pointer}
-.card{width:100%;background:#1e1e1e;border:1px solid #333;border-radius:16px;padding:16px;margin-bottom:12px;text-align:right}
-.card h3{margin:0 0 8px;color:#fbbf24;font-size:16px}
-.card p{margin:0 0 12px;font-size:13px;color:#ccc}
-.btn{width:100%;padding:13px;border-radius:12px;border:none;background:#f59e0b;color:#000;font-weight:bold;font-size:15px;cursor:pointer}
-.inp{width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#141414;color:#fff;margin-bottom:10px;user-select:text}
-.nav{position:fixed;bottom:0;left:0;right:0;height:70px;background:#161616;border-top:1px solid #2a2a2a;display:flex;justify-content:space-around;align-items:center}
-.ni{flex:1;text-align:center;color:#888;font-size:11px;cursor:pointer;padding:6px}
-.ni.active{color:#f59e0b;font-weight:bold}
-</style>
-</head>
-<body>
-<div class="header">
-  <div style="font-size:13px;color:#aaa">رصيدك الإجمالي</div>
-  <div><span class="bal" id="bal">0</span> <b style="color:#fbbf24">SHIB</b></div>
-</div>
+const BOT_TOKEN = "8990627439:AAFB2Kl0Q_B-TCBO_FU7vidKpRHSCRQui8s";
+const ADMIN_ID = "5940308096";
+const APP_URL = "https://t." + "me/ShibaRewardsApp_bot/app";
 
-<div id="p-tap" class="page active">
-  <div class="tap-area" id="area">
-    <div class="coin" id="coinBtn">
-      <div style="font-size:78px;line-height:1">🐕</div>
-      <div style="font-weight:bold;margin-top:5px">اضغط +10</div>
-    </div>
-  </div>
-  <div class="ebox">
-    <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:bold">
-      <span>⚡ الطاقة</span><span><span id="ev">100</span> / 100</span>
-    </div>
-    <div class="pbg"><div class="pfill" id="eb"></div></div>
-    <button class="adbtn" id="adBtn" onclick="ad()">🎬 شاهد فيديو إعلاني (+500 SHIB + شحن ⚡)</button>
-  </div>
-</div>
-
-<div id="p-vid" class="page" style="justify-content:flex-start">
-  <div class="card"><h3>🎬 مشاهدة فيديو إعلاني 1</h3><p>شاهد الإعلان للنهاية واحصل على +500 SHIB وشحن الطاقة.</p><button class="btn" onclick="ad()">مشاهدة (+500 SHIB)</button></div>
-  <div class="card"><h3>📺 مشاهدة فيديو إعلاني 2</h3><p>شاهد فيديو إضافي واحصل على مكافأة فورية.</p><button class="btn" onclick="ad()">مشاهدة (+500 SHIB)</button></div>
-</div>
-
-<div id="p-ref" class="page" style="justify-content:flex-start">
-  <div class="card">
-    <h3>👥 ادعُ أصدقاءك واربح</h3>
-    <p>احصل على <b>+500 SHIB</b> مقابل كل صديق ينضم إلى البوت عبر رابطك الخاص!</p>
-    <input id="refLink" class="inp" readonly>
-    <button class="btn" onclick="copyRef()">📋 نسخ رابط الإحالة (+500 SHIB)</button>
-  </div>
-</div>
-
-<div id="p-wit" class="page" style="justify-content:flex-start">
-  <div class="card">
-    <h3>💸 سحب الأرباح (SHIB)</h3>
-    <p>الحد الأدنى للسحب <b>50,000 SHIB</b> عبر Binance Pay أو FaucetPay.</p>
-    <select id="wtype" class="inp">
-      <option value="Binance Pay">Binance Pay</option>
-      <option value="FaucetPay">FaucetPay</option>
-    </select>
-    <input id="wm" class="inp" placeholder="Binance ID أو إيميل FaucetPay">
-    <input id="wa" type="number" class="inp" placeholder="الكمية (مثال: 50000)">
-    <button class="btn" id="wbtn" onclick="wit()">تأكيد السحب</button>
-  </div>
-</div>
-
-<div class="nav">
-  <div class="ni active" onclick="go('tap',this)"><div style="font-size:20px">👆</div>النقر</div>
-  <div class="ni" onclick="go('vid',this)"><div style="font-size:20px">🎬</div>الفيديوهات</div>
-  <div class="ni" onclick="go('ref',this)"><div style="font-size:20px">👥</div>الإحالة</div>
-  <div class="ni" onclick="go('wit',this)"><div style="font-size:20px">💸</div>السحب</div>
-</div>
-
-<script>
-window.onload = function() {
-  const tg = window.Telegram?.WebApp;
-  if (tg) { tg.ready(); tg.expand(); }
-
-  const user = tg?.initDataUnsafe?.user || { id: "000000", first_name: "مستخدم", username: "" };
-  let bal = parseInt(localStorage.getItem('shib_bal') || '0');
-  let eng = parseInt(localStorage.getItem('shib_eng') || '100');
-
-  window.ui = function() {
-    document.getElementById('bal').innerText = bal.toLocaleString();
-    document.getElementById('ev').innerText = eng;
-    document.getElementById('eb').style.width = eng + '%';
-    localStorage.setItem('shib_bal', bal);
-    localStorage.setItem('shib_eng', eng);
-  };
-  ui();
-
-  document.getElementById('refLink').value = ["https:/", "t.me", "ShibaRewardsApp_bot?start=" + user.id].join("/");
-
-  document.getElementById('coinBtn').onclick = function(e) {
-    if (eng <= 0) return alert('انتهت الطاقة! انتظر الشحن أو شاهد إعلاناً.');
-    bal += 10; eng -= 1; ui();
-    const f = document.createElement('div');
-    f.className = 'fnum'; f.innerText = '+10';
-    f.style.left = (e.clientX || 180) + 'px';
-    f.style.top = (e.clientY || 300) + 'px';
-    document.getElementById('area').appendChild(f);
-    setTimeout(() => f.remove(), 800);
-  };
-
-  setInterval(() => { if (eng < 100) { eng++; ui(); } }, 2000);
-
-  const AdController = window.Adsgram?.init({ blockId: "67576" });
-  window.ad = function() {
-    if (!AdController) return alert('جاري تحميل الإعلان، حاول بعد لحظة.');
-    AdController.show().then(() => {
-      bal += 500; eng = 100; ui();
-      alert('🎉 تمت إضافة +500 SHIB وشحن الطاقة بالكامل!');
-    }).catch(() => alert('يرجى مشاهدة الإعلان للنهاية للحصول على المكافأة.'));
-  };
-
-  window.copyRef = function() {
-    const inp = document.getElementById('refLink');
-    inp.select(); navigator.clipboard.writeText(inp.value);
-    alert('✅ تم نسخ رابط الإحالة الخاص بك!');
-  };
-
-  window.go = function(p, el) {
-    document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
-    document.querySelectorAll('.ni').forEach(x => x.classList.remove('active'));
-    document.getElementById('p-' + p).classList.add('active');
-    el.classList.add('active');
-  };
-
-  window.wit = async function() {
-    const method = document.getElementById('wtype').value;
-    const wallet = document.getElementById('wm').value.trim();
-    const amount = parseInt(document.getElementById('wa').value);
-    const btn = document.getElementById('wbtn');
-
-    if (!wallet) return alert('يرجى إدخال عنوان المحفظة أو البريد الإلكتروني.');
-    if (!amount || amount < 50000) return alert('الحد الأدنى للسحب هو 50,000 SHIB.');
-    if (amount > bal) return alert('رصيدك الحالي غير كافٍ.');
-
-    btn.disabled = true; btn.innerText = 'جاري إرسال الطلب...';
-    const WORKER_URL = ["https:/", "polished-violet-6c30.ahmedterpo067.workers.dev", "withdraw"].join("/");
-
-    try {
-      const res = await fetch(WORKER_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId: user.id,
-          username: user.username || '',
-          firstName: user.first_name || 'User',
-          method, wallet, amount
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
-        bal -= amount; ui();
-        document.getElementById('wm').value = '';
-        document.getElementById('wa').value = '';
-        alert('✅ تم إرسال طلب السحب بنجاح! ستصلك رسالة تأكيد فور المراجعة.');
-      } else {
-        alert('حدث خطأ أثناء الإرسال، حاول مرة أخرى.');
-      }
-    } catch (e) {
-      alert('تعذر الاتصال بالسيرفر، تأكد من الإنترنت.');
-    }
-    btn.disabled = false; btn.innerText = 'تأكيد السحب';
-  };
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
 };
-</script>
-</body>
-</html>
+
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { headers: corsHeaders });
+    }
+
+    const url = new URL(request.url);
+
+    // 1. فحص وإرسال مكافأة الإحالة للتطبيق (index.html)
+    if (url.pathname === "/check-ref" && request.method === "GET") {
+      const userId = url.searchParams.get("userId");
+      if (!userId || !env.DB) {
+        return new Response(JSON.stringify({ bonus: 0 }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const pendingBonus = Number(await env.DB.get("ref_bonus_" + userId)) || 0;
+      if (pendingBonus > 0) {
+        await env.DB.put("ref_bonus_" + userId, "0");
+      }
+      return new Response(JSON.stringify({ bonus: pendingBonus }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (request.method === "POST") {
+      const data = await request.json();
+
+      // 2. استقبال طلبات السحب من التطبيق (متوافق 100% مع index.html)
+      if (url.pathname === "/withdraw" || data.wallet) {
+        const userLabel = data.username ? "@" + data.username : (data.firstName || "مستخدم");
+        const msg =
+          "🚨 **طلب سحب جديد**\n\n" +
+          "👤 " + (data.firstName || "User") + " (" + userLabel + ")\n" +
+          "🆔 `" + data.userId + "`\n" +
+          "💰 **" + data.amount + " SHIB**\n" +
+          "💳 " + data.method + ": `" + data.wallet + "`";
+
+        await sendTelegram("sendMessage", {
+          chat_id: ADMIN_ID,
+          text: msg,
+          parse_mode: "Markdown",
+          reply_markup: {
+            inline_keyboard: [[
+              { text: "✅ تم الدفع", callback_data: "paid_" + data.userId + "_" + data.amount },
+              { text: "❌ رفض", callback_data: "reject_" + data.userId + "_" + data.amount }
+            ]]
+          }
+        });
+        return new Response(JSON.stringify({ success: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+
+      // 3. أوامر تليجرام (/stats و /start)
+      if (data.message) {
+        const chatId = String(data.message.chat.id);
+        const text = data.message.text || "";
+
+        if (text === "/stats" && chatId === ADMIN_ID) {
+          const totalUsers = env.DB ? ((await env.DB.get("total_users")) || "0") : "0";
+          await sendTelegram("sendMessage", {
+            chat_id: ADMIN_ID,
+            text: "📊 **إحصائيات البوت الحالية:**\n\n👥 إجمالي الأعضاء المسجلين: **" + totalUsers + "** عضو",
+            parse_mode: "Markdown"
+          });
+          return new Response("OK");
+        }
+
+        if (text.startsWith("/start")) {
+          const parts = text.split(" ");
+          const referrerId = parts[1];
+
+          if (env.DB) {
+            const isOldUser = await env.DB.get("user_" + chatId);
+
+            if (!isOldUser) {
+              await env.DB.put("user_" + chatId, "1");
+              const currentTotal = Number(await env.DB.get("total_users")) || 0;
+              await env.DB.put("total_users", String(currentTotal + 1));
+
+              if (referrerId && referrerId !== chatId) {
+                const oldBonus = Number(await env.DB.get("ref_bonus_" + referrerId)) || 0;
+                await env.DB.put("ref_bonus_" + referrerId, String(oldBonus + 500));
+
+                await sendTelegram("sendMessage", {
+                  chat_id: referrerId,
+                  text: "🎉 **مبروك!** انضم صديق جديد عبر رابط إحالتك.\n💰 تمت إضافة **+500 SHIB** تلقائياً، افتح التطبيق لاستلامها الآن!",
+                  parse_mode: "Markdown"
+                });
+              }
+            }
+          }
+
+          await sendTelegram("sendMessage", {
+            chat_id: chatId,
+            text: "🐕 أهلاً بك في **Shiba Daily Rewards**!\nاجمع عملة SHIB مجاناً واسحب أرباحك عبر Binance Pay أو FaucetPay.",
+            parse_mode: "Markdown",
+            reply_markup: {
+              inline_keyboard: [[{ text: "🚀 افتح التطبيق واربح الآن", url: APP_URL }]]
+            }
+          });
+        }
+      }
+
+      // 4. أزرار الأدمن (تأكيد أو رفض السحب)
+      if (data.callback_query) {
+        const cb = data.callback_query;
+        const [action, targetUserId, amount] = cb.data.split("_");
+
+        if (action === "paid") {
+          await sendTelegram("sendMessage", {
+            chat_id: targetUserId,
+            text: "✅ **تم إرسال أرباحك بنجاح!**\n💰 المبلغ: **" + amount + " SHIB**\nشاهد إثباتات الدفع في قناتنا: @ShibaRewardsNews",
+            parse_mode: "Markdown"
+          });
+          await sendTelegram("editMessageText", {
+            chat_id: ADMIN_ID,
+            message_id: cb.message.message_id,
+            text: cb.message.text + "\n\n✅ **الحالة: تم الدفع**"
+          });
+        } else if (action === "reject") {
+          await sendTelegram("editMessageText", {
+            chat_id: ADMIN_ID,
+            message_id: cb.message.message_id,
+            text: cb.message.text + "\n\n❌ **الحالة: مرفوض**"
+          });
+        }
+      }
+    }
+
+    return new Response("Worker Active", { headers: corsHeaders });
+  }
+};
+
+async function sendTelegram(method, body) {
+  const host = "api." + "telegram.org";
+  const apiUrl = "https://" + host + "/bot" + BOT_TOKEN + "/" + method;
+  await fetch(apiUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+// END_OF_CODE
