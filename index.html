@@ -124,7 +124,7 @@ window.onload = function() {
         if (d.bonus && d.bonus > 0) {
           bal += Number(d.bonus);
           ui();
-          alert("🎉 مبروك! تمت إضافة +" + d.bonus + " SHIB مكافأة دعوة الأصدقاء إلى رصيدك!");
+          alert("🎉 مبروك! تمت إضافة +" + d.bonus + " SHIB مكافأة دعوة الأصدقاء!");
         }
       })
       .catch(() => {});
@@ -173,14 +173,14 @@ window.onload = function() {
     inp.setSelectionRange(0, 99999);
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(inp.value).then(() => {
-        alert('✅ تم نسخ رابط الإحالة الخاص بك!');
+        alert('✅ تم نسخ رابط الإحالة!');
       }).catch(() => {
         document.execCommand('copy');
-        alert('✅ تم نسخ رابط الإحالة الخاص بك!');
+        alert('✅ تم نسخ رابط الإحالة!');
       });
     } else {
       document.execCommand('copy');
-      alert('✅ تم نسخ رابط الإحالة الخاص بك!');
+      alert('✅ تم نسخ رابط الإحالة!');
     }
   };
 
@@ -202,7 +202,7 @@ window.onload = function() {
     if (amount > bal) return alert('رصيدك الحالي غير كافٍ.');
 
     btn.disabled = true;
-    btn.innerText = 'جاري إرسال الطلب...';
+    btn.innerText = 'جاري الإرسال...';
 
     try {
       const res = await fetch(BASE_WORKER + "/withdraw", {
@@ -226,3 +226,5 @@ window.onload = function() {
         ui();
         document.getElementById('wm').value = '';
         document.getElementById('wa').value = '';
+        alert('✅ تم إرسال الطلب بنجاح!');
+      } else {
