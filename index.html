@@ -4,157 +4,147 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Shiba Daily Rewards</title>
-  <script>
-    document.write('<scr' + 'ipt src="https://telegram.org' + '/js/telegram-web-app.js"></scr' + 'ipt>');
-    document.write('<scr' + 'ipt src="https://adsgram.ai' + '/js/sad.min.js"></scr' + 'ipt>');
-  </script>
+  <script src="https://telegram.org"></script>
+  <script src="https://adsgram.ai"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
-    body { background: radial-gradient(circle at top, #2c1e0c, #0f0f0f 70%); color: #fff; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; overflow-x: hidden; }
-    .header { text-align: center; padding: 20px 15px 8px; }
-    .header p { color: #aaa; font-size: 13px; margin-bottom: 4px; }
-    .balance { font-size: 36px; font-weight: 800; color: #f5a623; display: flex; align-items: center; justify-content: center; gap: 8px; }
-    .balance span.unit { font-size: 18px; color: #fff; }
-    .section { display: none; flex: 1; padding: 12px; flex-direction: column; align-items: center; justify-content: center; }
-    .section.active { display: flex; }
-    .coin-btn { width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, #f8b532, #c97a00); border: 8px solid #ffd166; box-shadow: 0 0 35px rgba(245, 166, 35, 0.45); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.08s; margin: 10px 0; }
-    .coin-btn:active { transform: scale(0.93); }
-    .coin-btn .dog { font-size: 70px; }
-    .coin-btn .tap-txt { font-size: 19px; font-weight: bold; margin-top: 4px; }
-    .energy-box { width: 100%; max-width: 360px; background: #1c1c1e; padding: 14px; border-radius: 16px; border: 1px solid #333; margin-top: 10px; }
-    .energy-top { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 8px; font-size: 15px; }
-    .bar-bg { width: 100%; height: 10px; background: #333; border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, #f5a623, #ffd166); width: 100%; transition: width 0.2s; }
-    .btn-green { width: 100%; padding: 13px; border: none; border-radius: 12px; background: #10b981; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
-    .card { width: 100%; max-width: 360px; background: #1c1c1e; padding: 16px; border-radius: 16px; border: 1px solid #333; margin-bottom: 12px; text-align: center; }
-    .card h3 { margin-bottom: 6px; font-size: 17px; }
-    .card p { color: #bbb; font-size: 13px; margin-bottom: 12px; line-height: 1.5; }
-    input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #444; background: #121212; color: #fff; margin-bottom: 9px; font-size: 14px; }
-    .nav { display: flex; background: #161618; border-top: 1px solid #2c2c2e; padding: 8px 0; }
-    .nav-item { flex: 1; text-align: center; color: #888; font-size: 12px; cursor: pointer; padding: 4px 0; }
-    .nav-item.active { color: #f5a623; font-weight: bold; }
-    .nav-item div { font-size: 20px; margin-bottom: 2px; }
-    #status-msg { text-align: center; font-size: 13px; color: #ffd166; min-height: 20px; margin-top: 4px; }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;user-select:none}
+    body{background:radial-gradient(circle at top,#2c1e0c,#0f0f0f 70%);color:#fff;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between}
+    .header{text-align:center;padding:20px 15px 8px}
+    .balance{font-size:36px;font-weight:800;color:#f5a623;margin:5px 0}
+    .section{display:none;flex:1;padding:12px;flex-direction:column;align-items:center;justify-content:center}
+    .section.active{display:flex}
+    .coin-btn{width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#f8b532,#c97a00);border:8px solid #ffd166;box-shadow:0 0 30px rgba(245,166,35,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;margin:10px 0}
+    .coin-btn:active{transform:scale(.93)}
+    .box{width:100%;max-width:360px;background:#1c1c1e;padding:15px;border-radius:16px;border:1px solid #333;margin-top:10px;text-align:center}
+    .bar-bg{width:100%;height:10px;background:#333;border-radius:10px;overflow:hidden;margin:10px 0}
+    .bar-fill{height:100%;background:#f5a623;width:100%}
+    .btn{width:100%;padding:13px;border:none;border-radius:12px;background:#10b981;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;margin-top:8px}
+    input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #444;background:#121212;color:#fff;margin-top:8px}
+    .nav{display:flex;background:#161618;border-top:1px solid #2c2c2e;padding:8px 0}
+    .nav-item{flex:1;text-align:center;color:#888;font-size:12px;cursor:pointer}
+    .nav-item.active{color:#f5a623;font-weight:bold}
+    #msg{color:#ffd166;font-size:13px;min-height:20px}
   </style>
 </head>
 <body>
   <div class="header">
-    <p>رصيدك الإجمالي (محفوظ سحابياً ☁️)</p>
-    <div class="balance"><span id="bal">0</span> <span class="unit">SHIB</span></div>
-    <div id="status-msg">جاري الاتصال...</div>
+    <p style="color:#aaa;font-size:13px">رصيدك الإجمالي (سحابي ☁️)</p>
+    <div class="balance"><span id="bal">0</span> SHIB</div>
+    <div id="msg">جاري التشغيل...</div>
   </div>
 
   <div id="sec-tap" class="section active">
-    <div class="coin-btn" id="tapBtn"><div class="dog">🐕</div><div class="tap-txt">اضغط +10</div></div>
-    <div class="energy-box">
-      <div class="energy-top"><span>⚡ الطاقة</span><span><span id="eng">100</span> / 100</span></div>
+    <div class="coin-btn" id="tapBtn"><div style="font-size:70px">🐕</div><div style="font-size:19px;font-weight:bold">اضغط +10</div></div>
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;font-weight:bold"><span>⚡ الطاقة</span><span><span id="eng">100</span>/100</span></div>
       <div class="bar-bg"><div class="bar-fill" id="engBar"></div></div>
-      <button class="btn-green" onclick="watchAd()">🎬 شاهد فيديو إعلاني (+500 SHIB + شحن ⚡)</button>
+      <button class="btn" onclick="watchAd()">🎬 شاهد إعلان (+500 SHIB + شحن ⚡)</button>
     </div>
   </div>
 
   <div id="sec-ads" class="section">
-    <div class="card"><h3>🎬 فيديو إعلاني 1</h3><p>شاهد الإعلان للنهاية واحصل على +500 SHIB وشحن الطاقة.</p><button class="btn-green" onclick="watchAd()">مشاهدة (+500 SHIB)</button></div>
-    <div class="card"><h3>📺 فيديو إعلاني 2</h3><p>شاهد فيديو إضافي واحصل على مكافأة فورية.</p><button class="btn-green" onclick="watchAd()">مشاهدة (+500 SHIB)</button></div>
+    <div class="box"><h3>🎬 إعلان 1</h3><button class="btn" onclick="watchAd()">مشاهدة (+500 SHIB)</button></div>
+    <div class="box"><h3>📺 إعلان 2</h3><button class="btn" onclick="watchAd()">مشاهدة (+500 SHIB)</button></div>
   </div>
 
   <div id="sec-ref" class="section">
-    <div class="card"><h3>👥 ادعُ أصدقاءك واربح</h3><p>احصل على <b>+500 SHIB</b> مقابل كل صديق ينضم ويشاهد أول إعلان له!<br>إحالاتك: <b id="refCount">0</b></p><button class="btn-green" onclick="copyRef()">📋 نسخ رابط الإحالة (+500 SHIB)</button></div>
+    <div class="box"><h3>👥 ادعُ أصدقاءك (+500 SHIB)</h3><p style="color:#bbb;font-size:13px;margin:8px 0">إحالاتك المؤكدة: <b id="refCount">0</b></p><button class="btn" onclick="copyRef()">📋 نسخ رابط الإحالة</button></div>
   </div>
 
   <div id="sec-with" class="section">
-    <div class="card">
-      <h3>💸 سحب الأرباح (SHIB)</h3>
-      <p>الحد الأدنى للسحب <b>50,000 SHIB</b> عبر Binance Pay أو FaucetPay.</p>
+    <div class="box">
+      <h3>💸 سحب (الحد الأدنى 50,000 SHIB)</h3>
       <select id="wMethod"><option value="Binance Pay">Binance Pay</option><option value="FaucetPay">FaucetPay</option></select>
       <input type="text" id="wAddress" placeholder="Binance Pay ID أو إيميل FaucetPay" />
-      <input type="number" id="wAmount" placeholder="المبلغ (الحد الأدنى 50000)" />
-      <button class="btn-green" onclick="withdraw()">تأكيد السحب</button>
+      <input type="number" id="wAmount" placeholder="المبلغ" />
+      <button class="btn" onclick="withdraw()">تأكيد السحب</button>
     </div>
   </div>
 
   <div class="nav">
-    <div class="nav-item active" onclick="showTab('tap', this)"><div>👆</div>النقر</div>
-    <div class="nav-item" onclick="showTab('ads', this)"><div>🎬</div>الفيديوهات</div>
-    <div class="nav-item" onclick="showTab('ref', this)"><div>👥</div>الإحالة</div>
-    <div class="nav-item" onclick="showTab('with', this)"><div>💸</div>السحب</div>
+    <div class="nav-item active" onclick="tab('tap',this)"><div>👆</div>النقر</div>
+    <div class="nav-item" onclick="tab('ads',this)"><div>🎬</div>الفيديوهات</div>
+    <div class="nav-item" onclick="tab('ref',this)"><div>👥</div>الإحالة</div>
+    <div class="nav-item" onclick="tab('with',this)"><div>💸</div>السحب</div>
   </div>
 
   <script>
-    const WORKER_URL = "https://polished-violet-6c30" + ".ahmedterpo067.workers.dev";
+    const API = "https://workers.dev";
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
-    const userObj = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : { id: "5940308096", first_name: "Admin" };
-    const userId = String(userObj.id);
-    const userName = userObj.first_name || "User";
-    let balance = 0, energy = 100, pendingTaps = 0, syncTimer = null;
+    const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : { id: "5940308096", first_name: "Admin" };
+    const uid = String(u.id), uname = u.first_name || "User";
+    let bal = 0, eng = 100, taps = 0, timer = null;
 
-    function updateUI() {
-      document.getElementById("bal").innerText = balance.toLocaleString();
-      document.getElementById("eng").innerText = energy;
-      document.getElementById("engBar").style.width = energy + "%";
-    }
-    function setMsg(t) { document.getElementById("status-msg").innerText = t; }
+    const ui = () => {
+      document.getElementById("bal").innerText = bal.toLocaleString();
+      document.getElementById("eng").innerText = eng;
+      document.getElementById("engBar").style.width = eng + "%";
+    };
+    const msg = t => document.getElementById("msg").innerText = t;
 
-    async function loadUser() {
+    async function init() {
       try {
-        const res = await fetch(WORKER_URL + "/user", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: userId, name: userName }) });
-        const data = await res.json();
-        if (typeof data.balance === "number") {
-          balance = data.balance; energy = data.energy ?? 100;
-          document.getElementById("refCount").innerText = data.referrals || 0;
-          updateUI(); setMsg("✅ متصل بالسيرفر");
-          setTimeout(() => setMsg(""), 2000);
-        } else { setMsg("⚠️ خطأ سيرفر: " + (data.error || "غير معروف")); }
-      } catch (e) { setMsg("⚠️ فشل الاتصال: " + e.message); }
+        const r = await fetch(API + "/user", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: uid, name: uname }) });
+        const d = await r.json();
+        if (typeof d.balance === "number") {
+          bal = d.balance; eng = d.energy ?? 100;
+          document.getElementById("refCount").innerText = d.referrals || 0;
+          ui(); msg("✅ جاهز"); setTimeout(() => msg(""), 1500);
+        } else msg("⚠️ " + (d.error || "خطأ"));
+      } catch (e) { msg("⚠️ خطأ اتصال: " + e.message); }
     }
 
-    async function syncTaps() {
-      if (pendingTaps <= 0) return;
-      const t = pendingTaps; pendingTaps = 0;
+    async function sendTaps() {
+      if (taps <= 0) return;
+      const n = taps; taps = 0;
       try {
-        const res = await fetch(WORKER_URL + "/tap", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: userId, taps: t }) });
-        const data = await res.json();
-        if (typeof data.balance === "number") { balance = data.balance; energy = data.energy; updateUI(); }
-      } catch (e) { pendingTaps += t; }
+        const r = await fetch(API + "/tap", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: uid, taps: n }) });
+        const d = await r.json();
+        if (typeof d.balance === "number") { bal = d.balance; eng = d.energy; ui(); }
+      } catch (e) { taps += n; }
     }
 
-    document.getElementById("tapBtn").addEventListener("click", function() {
-      if (energy <= 0) return setMsg("⚡ انتهت الطاقة! شاهد إعلاناً");
-      balance += 10; energy -= 1; pendingTaps += 1; updateUI();
-      clearTimeout(syncTimer); syncTimer = setTimeout(syncTaps, 800);
-    });
+    document.getElementById("tapBtn").onclick = () => {
+      if (eng <= 0) return msg("⚡ انتهت الطاقة!");
+      bal += 10; eng--; taps++; ui();
+      clearTimeout(timer); timer = setTimeout(sendTaps, 700);
+    };
 
-    setInterval(() => { if (energy < 100) { energy++; updateUI(); } }, 2000);
+    setInterval(() => { if (eng < 100) { eng++; ui(); } }, 2000);
 
     async function watchAd() {
-      if (!window.Adsgram) return setMsg("⚠️ مكتبة الإعلانات لم تُحمّل، أعد فتح التطبيق");
-      setMsg("⏳ جاري تشغيل الإعلان...");
+      if (!window.Adsgram) return msg("⚠️ الإعلانات غير جاهزة");
+      msg("⏳ جاري عرض الإعلان...");
       try {
-        const AdController = window.Adsgram.init({ blockId: "67576" });
-        await AdController.show();
-        setMsg("⏳ جاري إضافة المكافأة...");
-        const res = await fetch(WORKER_URL + "/ad-reward", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: userId }) });
-        const data = await res.json();
-        if (typeof data.balance === "number") { balance = data.balance; energy = data.energy; updateUI(); setMsg("🎉 تمت إضافة +500 SHIB وشحن الطاقة!"); }
-      } catch (e) { setMsg("⚠️ لم يكتمل الإعلان أو لا تتوفر إعلانات حالياً"); }
+        await window.Adsgram.init({ blockId: "67576" }).show();
+        const r = await fetch(API + "/ad-reward", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: uid }) });
+        const d = await r.json();
+        if (typeof d.balance === "number") { bal = d.balance; eng = d.energy; ui(); msg("🎉 +500 SHIB!"); }
+      } catch (e) { msg("⚠️ لم يكتمل الإعلان"); }
     }
 
     function copyRef() {
-      navigator.clipboard.writeText("https://t.me" + "/ShibaRewardsApp_bot?start=" + userId);
-      setMsg("✅ تم نسخ رابط الإحالة!");
+      navigator.clipboard.writeText("https://t.me" + uid);
+      msg("✅ تم نسخ الرابط!");
     }
 
     async function withdraw() {
       const method = document.getElementById("wMethod").value, address = document.getElementById("wAddress").value.trim(), amount = Number(document.getElementById("wAmount").value);
-      if (!address) return setMsg("⚠️ أدخل المحفظة أو الآيدي");
-      if (amount < 50000 || amount > balance) return setMsg("⚠️ تحقق من المبلغ (الحد الأدنى 50,000)");
-      setMsg("⏳ جاري الإرسال...");
-      const res = await fetch(WORKER_URL + "/withdraw", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId, method, address, amount }) });
-      const data = await res.json();
-      if (data.success) { balance = data.balance; updateUI(); setMsg("✅ تم إرسال طلب السحب!"); }
-      else setMsg("❌ " + (data.message || "خطأ"));
+      if (!address || amount < 50000 || amount > bal) return msg("⚠️ تحقق من البيانات والمبلغ (50,000+)");
+      const r = await fetch(API + "/withdraw", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: uid, method, address, amount }) });
+      const d = await r.json();
+      if (d.success) { bal = d.balance; ui(); msg("✅ تم إرسال السحب!"); } else msg("❌ " + d.message);
     }
 
-    function showTab(tab, el) {
-    
+    function tab(id, el) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById("sec-" + id).classList.add("active");
+      el.classList.add("active"); msg("");
+    }
+
+    init();
+  </script>
+</body>
+</html>
