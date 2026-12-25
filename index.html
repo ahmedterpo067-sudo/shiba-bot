@@ -4,8 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Shiba Rewards</title>
-<script src="https://telegram.org"></script>
-<script src="https://adsgram.ai"></script>
+<script>
+  const s1 = document.createElement('script');
+  s1.src = ['https:/','telegram.org','js','telegram-web-app.js'].join('/');
+  document.head.appendChild(s1);
+
+  const s2 = document.createElement('script');
+  s2.src = ['https:/','sad.adsgram.ai','js','sad.min.js'].join('/');
+  document.head.appendChild(s2);
+</script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 body{font-family:sans-serif;background:radial-gradient(circle at top,#2a1808 0%,#0d0d0d 75%);color:#fff;margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden}
@@ -108,7 +115,7 @@ window.onload = function() {
   };
   ui();
 
-  const BASE_WORKER = "https://polished-violet-6c30.ahmedterpo067.workers.dev";
+  const BASE_WORKER = ["https:/", "polished-violet-6c30.ahmedterpo067.workers.dev"].join("/");
 
   if (user.id && String(user.id) !== "000000") {
     fetch(BASE_WORKER + "/check-ref?userId=" + encodeURIComponent(user.id))
@@ -123,7 +130,7 @@ window.onload = function() {
       .catch(() => {});
   }
 
-  document.getElementById('refLink').value = "https://t.me" + user.id;
+  document.getElementById('refLink').value = ["https:/", "t.me", "ShibaRewardsApp_bot?start=" + user.id].join("/");
 
   document.getElementById('coinBtn').onclick = function(e) {
     if (eng <= 0) return alert('انتهت الطاقة! انتظر الشحن أو شاهد إعلاناً.');
@@ -146,8 +153,11 @@ window.onload = function() {
     }
   }, 2000);
 
-  const AdController = window.Adsgram?.init({ blockId: "67576" });
+  let AdController = null;
   window.ad = function() {
+    if (!AdController && window.Adsgram) {
+      AdController = window.Adsgram.init({ blockId: "67576" });
+    }
     if (!AdController) return alert('جاري تحميل الإعلان، حاول بعد لحظة.');
     AdController.show().then(() => {
       bal += 500;
@@ -216,10 +226,3 @@ window.onload = function() {
         ui();
         document.getElementById('wm').value = '';
         document.getElementById('wa').value = '';
-        alert('✅ تم إرسال طلب السحب بنجاح! ستصلك رسالة تأكيد فور المراجعة.');
-      } else {
-        alert('حدث خطأ أثناء الإرسال: ' + (data.error || 'حاول مرة أخرى.'));
-      }
-    } catch (e) {
-      alert('تعذر الاتصال بالسيرفر (' + e.message + ')، تأكد من الإنترنت أو إعدادات Worker.');
-    } finally {
