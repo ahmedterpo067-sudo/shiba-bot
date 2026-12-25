@@ -5,13 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Shiba Rewards</title>
 <script>
-  const s1 = document.createElement('script');
-  s1.src = ['https:/','telegram.org','js','telegram-web-app.js'].join('/');
-  document.head.appendChild(s1);
-
-  const s2 = document.createElement('script');
-  s2.src = ['https:/','sad.adsgram.ai','js','sad.min.js'].join('/');
-  document.head.appendChild(s2);
+document.write('<scr'+'ipt src="https:/'+'/telegram.org/js/telegram-web-app.js"></scr'+'ipt>');
+document.write('<scr'+'ipt src="https:/'+'/sad.adsgram.ai/js/sad.min.js"></scr'+'ipt>');
 </script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -33,7 +28,7 @@ body{font-family:sans-serif;background:radial-gradient(circle at top,#2a1808 0%,
 .card h3{margin:0 0 8px;color:#fbbf24;font-size:16px}
 .card p{margin:0 0 12px;font-size:13px;color:#ccc}
 .btn{width:100%;padding:13px;border-radius:12px;border:none;background:#f59e0b;color:#000;font-weight:bold;font-size:15px;cursor:pointer}
-.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn:disabled{opacity:.6}
 .inp{width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#141414;color:#fff;margin-bottom:10px;user-select:text}
 .nav{position:fixed;bottom:0;left:0;right:0;height:70px;background:#161616;border-top:1px solid #2a2a2a;display:flex;justify-content:space-around;align-items:center}
 .ni{flex:1;text-align:center;color:#888;font-size:11px;cursor:pointer;padding:6px}
@@ -98,133 +93,104 @@ body{font-family:sans-serif;background:radial-gradient(circle at top,#2a1808 0%,
 </div>
 
 <script>
-window.onload = function() {
-  const tg = window.Telegram?.WebApp;
-  if (tg) { tg.ready(); tg.expand(); }
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
 
-  const user = tg?.initDataUnsafe?.user || { id: "000000", first_name: "مستخدم", username: "" };
-  let bal = parseInt(localStorage.getItem('shib_bal') || '0', 10);
-  let eng = parseInt(localStorage.getItem('shib_eng') || '100', 10);
+const user = tg?.initDataUnsafe?.user || { id: "000000", first_name: "مستخدم", username: "" };
+let bal = parseInt(localStorage.getItem('shib_bal') || '0', 10);
+let eng = parseInt(localStorage.getItem('shib_eng') || '100', 10);
 
-  window.ui = function() {
-    document.getElementById('bal').innerText = bal.toLocaleString();
-    document.getElementById('ev').innerText = eng;
-    document.getElementById('eb').style.width = eng + '%';
-    localStorage.setItem('shib_bal', bal);
-    localStorage.setItem('shib_eng', eng);
-  };
-  ui();
+function ui() {
+  document.getElementById('bal').innerText = bal.toLocaleString();
+  document.getElementById('ev').innerText = eng;
+  document.getElementById('eb').style.width = eng + '%';
+  localStorage.setItem('shib_bal', bal);
+  localStorage.setItem('shib_eng', eng);
+}
+ui();
 
-  const BASE_WORKER = ["https:/", "polished-violet-6c30.ahmedterpo067.workers.dev"].join("/");
+const BASE_WORKER = "https:/" + "/polished-violet-6c30.ahmedterpo067.workers.dev";
 
-  if (user.id && String(user.id) !== "000000") {
-    fetch(BASE_WORKER + "/check-ref?userId=" + encodeURIComponent(user.id))
-      .then(r => r.json())
-      .then(d => {
-        if (d.bonus && d.bonus > 0) {
-          bal += Number(d.bonus);
-          ui();
-          alert("🎉 مبروك! تمت إضافة +" + d.bonus + " SHIB مكافأة دعوة الأصدقاء!");
-        }
-      })
-      .catch(() => {});
-  }
-
-  document.getElementById('refLink').value = ["https:/", "t.me", "ShibaRewardsApp_bot?start=" + user.id].join("/");
-
-  document.getElementById('coinBtn').onclick = function(e) {
-    if (eng <= 0) return alert('انتهت الطاقة! انتظر الشحن أو شاهد إعلاناً.');
-    bal += 10;
-    eng -= 1;
-    ui();
-    const f = document.createElement('div');
-    f.className = 'fnum';
-    f.innerText = '+10';
-    f.style.left = (e.clientX || 180) + 'px';
-    f.style.top = (e.clientY || 300) + 'px';
-    document.getElementById('area').appendChild(f);
-    setTimeout(() => f.remove(), 800);
-  };
-
-  setInterval(() => {
-    if (eng < 100) {
-      eng++;
-      ui();
-    }
-  }, 2000);
-
-  let AdController = null;
-  window.ad = function() {
-    if (!AdController && window.Adsgram) {
-      AdController = window.Adsgram.init({ blockId: "67576" });
-    }
-    if (!AdController) return alert('جاري تحميل الإعلان، حاول بعد لحظة.');
-    AdController.show().then(() => {
-      bal += 500;
-      eng = 100;
-      ui();
-      alert('🎉 تمت إضافة +500 SHIB وشحن الطاقة بالكامل!');
-    }).catch(() => alert('يرجى مشاهدة الإعلان للنهاية للحصول على المكافأة.'));
-  };
-
-  window.copyRef = function() {
-    const inp = document.getElementById('refLink');
-    inp.select();
-    inp.setSelectionRange(0, 99999);
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(inp.value).then(() => {
-        alert('✅ تم نسخ رابط الإحالة!');
-      }).catch(() => {
-        document.execCommand('copy');
-        alert('✅ تم نسخ رابط الإحالة!');
-      });
-    } else {
-      document.execCommand('copy');
-      alert('✅ تم نسخ رابط الإحالة!');
-    }
-  };
-
-  window.go = function(p, el) {
-    document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
-    document.querySelectorAll('.ni').forEach(x => x.classList.remove('active'));
-    document.getElementById('p-' + p).classList.add('active');
-    el.classList.add('active');
-  };
-
-  window.wit = async function() {
-    const method = document.getElementById('wtype').value;
-    const wallet = document.getElementById('wm').value.trim();
-    const amount = parseInt(document.getElementById('wa').value, 10);
-    const btn = document.getElementById('wbtn');
-
-    if (!wallet) return alert('يرجى إدخال عنوان المحفظة أو البريد الإلكتروني.');
-    if (!amount || amount < 50000) return alert('الحد الأدنى للسحب هو 50,000 SHIB.');
-    if (amount > bal) return alert('رصيدك الحالي غير كافٍ.');
-
-    btn.disabled = true;
-    btn.innerText = 'جاري الإرسال...';
-
-    try {
-      const res = await fetch(BASE_WORKER + "/withdraw", {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId: user.id,
-          username: user.username || '',
-          firstName: user.first_name || 'User',
-          method,
-          wallet,
-          amount
-        })
-      });
-
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-
-      if (data.success) {
-        bal -= amount;
+if (user.id && String(user.id) !== "000000") {
+  fetch(BASE_WORKER + "/check-ref?userId=" + user.id)
+    .then(r => r.json())
+    .then(d => {
+      if (d.bonus && d.bonus > 0) {
+        bal += Number(d.bonus);
         ui();
-        document.getElementById('wm').value = '';
-        document.getElementById('wa').value = '';
-        alert('✅ تم إرسال الطلب بنجاح!');
-      } else {
+        alert("🎉 مبروك! تمت إضافة +" + d.bonus + " SHIB مكافأة دعوة الأصدقاء!");
+      }
+    }).catch(() => {});
+}
+
+document.getElementById('refLink').value = "https:/" + "/t.me/ShibaRewardsApp_bot?start=" + user.id;
+
+document.getElementById('coinBtn').onclick = function(e) {
+  if (eng <= 0) return alert('انتهت الطاقة! انتظر الشحن أو شاهد إعلاناً.');
+  bal += 10; eng -= 1; ui();
+  const f = document.createElement('div');
+  f.className = 'fnum'; f.innerText = '+10';
+  f.style.left = (e.clientX || 180) + 'px';
+  f.style.top = (e.clientY || 300) + 'px';
+  document.getElementById('area').appendChild(f);
+  setTimeout(() => f.remove(), 800);
+};
+
+setInterval(() => { if (eng < 100) { eng++; ui(); } }, 2000);
+
+const AdController = window.Adsgram?.init({ blockId: "67576" });
+function ad() {
+  if (!AdController) return alert('جاري تحميل الإعلان، حاول بعد لحظة.');
+  AdController.show().then(() => {
+    bal += 500; eng = 100; ui();
+    alert('🎉 تمت إضافة +500 SHIB وشحن الطاقة بالكامل!');
+  }).catch(() => alert('يرجى مشاهدة الإعلان للنهاية للحصول على المكافأة.'));
+}
+
+function copyRef() {
+  const inp = document.getElementById('refLink');
+  inp.select(); navigator.clipboard?.writeText(inp.value);
+  alert('✅ تم نسخ رابط الإحالة!');
+}
+
+function go(p, el) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(x => x.classList.remove('active'));
+  document.getElementById('p-' + p).classList.add('active');
+  el.classList.add('active');
+}
+
+async function wit() {
+  const method = document.getElementById('wtype').value;
+  const wallet = document.getElementById('wm').value.trim();
+  const amount = parseInt(document.getElementById('wa').value, 10);
+  const btn = document.getElementById('wbtn');
+
+  if (!wallet) return alert('يرجى إدخال عنوان المحفظة أو البريد الإلكتروني.');
+  if (!amount || amount < 50000) return alert('الحد الأدنى للسحب هو 50,000 SHIB.');
+  if (amount > bal) return alert('رصيدك الحالي غير كافٍ.');
+
+  btn.disabled = true; btn.innerText = 'جاري الإرسال...';
+  try {
+    const res = await fetch(BASE_WORKER + "/withdraw", {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: user.id, username: user.username || '', firstName: user.first_name || 'User', method, wallet, amount })
+    });
+    const data = await res.json();
+    if (data.success) {
+      bal -= amount; ui();
+      document.getElementById('wm').value = '';
+      document.getElementById('wa').value = '';
+      alert('✅ تم إرسال الطلب بنجاح!');
+    } else {
+      alert('خطأ: ' + (data.error || 'حاول مرة أخرى'));
+    }
+  } catch (e) {
+    alert('خطأ اتصال: ' + e.message);
+  }
+  btn.disabled = false; btn.innerText = 'تأكيد السحب';
+}
+</script>
+</body>
+</html>
