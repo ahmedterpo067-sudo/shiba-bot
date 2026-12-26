@@ -74,7 +74,7 @@
       document.head.appendChild(s);
     }
 
-    const API = "https://" + "polished-violet-6c30" + ".ahmedterpo067.workers.dev";
+    const API = ["https://", "polished-violet-6c30", ".ahmedterpo067", ".workers.dev"].join("");
     let uid = "5940308096", uname = "Admin";
     let bal = 0, eng = 100, taps = 0, timer = null;
 
@@ -93,11 +93,11 @@
           bal = d.balance; eng = (typeof d.energy === "number") ? d.energy : 100;
           document.getElementById("refCount").innerText = d.referrals || 0;
           ui(); msg("✅ جاهز ومربوط بالسيرفر"); setTimeout(() => msg(""), 2000);
-        } else msg("⚠️ خطأ سيرفر: " + (d.error || "تأكد من SHIBA_DB"));
-      } catch (e) { msg("⚠️ خطأ اتصال: " + e.message); }
+        } else msg("⚠️ خطأ سيرفر: " + (d.error || "غير معروف"));
+      } catch (e) { msg("⚠️ خطأ اتصال (" + API + "): " + e.message); }
     }
 
-    loadScript("https://telegram.org" + "/js/telegram-web-app.js", function() {
+    loadScript(["https://", "telegram.org", "/js/telegram-web-app.js"].join(""), function() {
       const tg = window.Telegram && window.Telegram.WebApp;
       if (tg) {
         tg.ready(); tg.expand();
@@ -109,7 +109,7 @@
       init();
     });
 
-    loadScript("https://adsgram.ai" + "/js/sad.min.js");
+    loadScript(["https://", "sad.adsgram.ai", "/js/sad.min.js"].join(""));
 
     async function sendTaps() {
       if (taps <= 0) return;
@@ -142,7 +142,7 @@
     }
 
     function copyRef() {
-      navigator.clipboard.writeText("https://t.me" + "/ShibaRewardsApp_bot?start=" + uid);
+      navigator.clipboard.writeText(["https://", "t.me", "/ShibaRewardsApp_bot?start=", uid].join(""));
       msg("✅ تم نسخ رابط الإحالة!");
     }
 
