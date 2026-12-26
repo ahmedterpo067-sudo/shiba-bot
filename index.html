@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Shiba Daily Rewards</title>
+  <script src="https://telegram.org"></script>
+  <script src="https://adsgram.ai"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; user-select: none; }
     body { background: radial-gradient(circle at top, #2c1e0c, #0f0f0f 70%); color: #fff; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; }
@@ -75,13 +77,14 @@
   </div>
 
   <script>
-    function loadScript(src, cb) { var s = document.createElement("script"); s.src = src; if (cb) s.onload = cb; document.head.appendChild(s); }
     const API = ["https://", "polished-violet-6c30", ".ahmedterpo067", ".workers.dev"].join("");
-    const BLOCK_ID = "YOUR_ADSGRAM_BLOCK_ID";
+    const BLOCK_ID = "67576";
     const BOT_LINK = ["https://", "t.me/ShibaRewardsApp_bot?startapp="].join("");
 
-    let initDataRaw = "", st = { user: null, tasks: [], cfg: { TAP_REWARD: 10, MAX_ENERGY: 100 }, taps: 0, timer: null };
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
 
+    let st = { user: null, tasks: [], cfg: { TAP_REWARD: 10, MAX_ENERGY: 100 }, taps: 0, timer: null };
     const msg = (t) => { document.getElementById("msg").innerText = t; };
     const tab = (n, b) => {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
@@ -90,11 +93,14 @@
       b.classList.add("active");
     };
 
-    const api = (ep, body = {}) => fetch(API + ep, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ initData: initDataRaw, ...body })
-    }).then(r => r.json());
+    async function api(ep, body = {}) {
+      const r = await fetch(API + ep, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ initData: tg ? tg.initData : "", ...body })
+      });
+      return r.json();
+    }
 
     function ui() {
       if (!st.user) return;
@@ -111,15 +117,17 @@
     }
 
     async function init() {
-      if (!initDataRaw) return msg("يرجى فتح التطبيق من داخل البوت في تيليجرام");
-      const tg = window.Telegram && window.Telegram.WebApp;
-      const d = await api("/api/init", { referrerId: tg?.initDataUnsafe?.start_param || "" });
-      if (d.success) { st.user = d.user; st.tasks = d.tasks; st.cfg = d.config; ui(); msg("متصل ومؤمّن ✅"); setTimeout(() => msg(""), 2000); }
-      else msg(d.error || "خطأ في الاتصال");
+      if (!tg || !tg.initData) return msg("افتح التطبيق من داخل تيليجرام");
+      try {
+        const d = await api("/api/init", { referrerId: tg.initDataUnsafe?.start_param || "" });
+        if (d.success) { st.user = d.user; st.tasks = d.tasks; st.cfg = d.config; ui(); msg("متصل ومؤمّن ✅"); setTimeout(() => msg(""), 2000); }
+        else msg("خطأ السيرفر: " + (d.details || d.error || "غير معروف"));
+      } catch (e) { msg("فشل الاتصال: " + e.message); }
     }
 
     document.getElementById("tapBtn").onclick = () => {
-      if (!st.user || st.user.energy <= 0) return msg("نفدت الطاقة! انتظر أو شاهد إعلاناً");
+      if (!st.user) return msg("انتظر الاتصال بالسيرفر...");
+      if (st.user.energy <= 0) return msg("نفدت الطاقة! انتظر أو شاهد إعلاناً");
       st.user.energy--; st.user.balance += st.cfg.TAP_REWARD; st.taps++; ui();
       clearTimeout(st.timer);
       st.timer = setTimeout(async () => {
@@ -163,13 +171,7 @@
     }
 
     setInterval(() => { if (st.user && st.user.energy < st.cfg.MAX_ENERGY) { st.user.energy++; ui(); } }, 2000);
-
-    loadScript(["https://", "sad.adsgram.ai", "/js/sad.min.js"].join(""));
-    loadScript(["https://", "telegram.org", "/js/telegram-web-app.js"].join(""), function () {
-      const tg = window.Telegram && window.Telegram.WebApp;
-      if (tg) { tg.ready(); tg.expand(); initDataRaw = tg.initData || ""; }
-      init();
-    });
+    init();
   </script>
 </body>
 </html>
