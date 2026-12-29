@@ -9,13 +9,13 @@
     document.write('<scr' + 'ipt src="https://' + 'sad.adsgram.ai/js/sad.min.js"></scr' + 'ipt>');
   </script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; user-select: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
     body { background: radial-gradient(circle at top, #2c1e0c, #0f0f0f 70%); color: #fff; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; }
     .header { text-align: center; padding: 20px 15px 8px; }
     .balance { font-size: 36px; font-weight: 800; color: #f5a623; margin: 5px 0; }
     .section { display: none; flex: 1; padding: 12px; flex-direction: column; align-items: center; justify-content: center; overflow-y: auto; }
     .section.active { display: flex; }
-    .coin-btn { width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, #f8b532, #c97a00); border: 8px solid #ffd166; box-shadow: 0 0 30px rgba(245, 166, 35, .4); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; margin: 10px 0; }
+    .coin-btn { width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, #f8b532, #c97a00); border: 8px solid #ffd166; box-shadow: 0 0 30px rgba(245, 166, 35, .4); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; margin: 10px 0; transition: transform 0.08s; }
     .coin-btn:active { transform: scale(.93); }
     .box { width: 100%; max-width: 360px; background: #1c1c1e; padding: 15px; border-radius: 16px; border: 1px solid #333; margin-top: 10px; text-align: center; }
     .bar-bg { width: 100%; height: 10px; background: #333; border-radius: 10px; overflow: hidden; margin: 10px 0; }
@@ -86,7 +86,17 @@
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    let st = { user: null, tasks: [], cfg: { TAP_REWARD: 10, MAX_ENERGY: 100 }, taps: 0, timer: null };
+    let st = {
+      user: null,
+      tasks: [],
+      cfg: { TAP_REWARD: 10, MAX_ENERGY: 100 },
+      pendingTaps: 0,
+      isSyncing: false,
+      isAdPlaying: false,
+      timer: null,
+      lastLocalTap: 0
+    };
+
     const msg = (t) => { document.getElementById("msg").innerText = t; };
     const tab = (n, b) => {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
@@ -98,7 +108,10 @@
     async function api(ep, body = {}) {
       const r = await fetch(API + ep, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg ? tg.initData : ""
+        },
         body: JSON.stringify({ initData: tg ? tg.initData : "", ...body })
       });
       return r.json();
@@ -106,10 +119,16 @@
 
     function ui() {
       if (!st.user) return;
-      document.getElementById("bal").innerText = st.user.balance.toLocaleString();
-      document.getElementById("eng").innerText = st.user.energy;
-      document.getElementById("engBar").style.width = Math.min(100, (st.user.energy / st.cfg.MAX_ENERGY) * 100) + "%";
+      const displayBalance = st.user.balance + (st.pendingTaps * st.cfg.TAP_REWARD);
+      const displayEnergy = Math.max(0, st.user.energy - st.pendingTaps);
+
+      document.getElementById("bal").innerText = displayBalance.toLocaleString();
+      document.getElementById("eng").innerText = displayEnergy;
+      document.getElementById("engBar").style.width = Math.min(100, (displayEnergy / st.cfg.MAX_ENERGY) * 100) + "%";
       document.getElementById("refCount").innerText = st.user.referrals || 0;
+    }
+
+    function renderTasks() {
       const c = document.getElementById("tasksContainer");
       c.innerHTML = "";
       st.tasks.forEach(t => {
@@ -122,38 +141,73 @@
       if (!tg || !tg.initData) return msg("افتح التطبيق من داخل تيليجرام");
       try {
         const d = await api("/api/init", { referrerId: tg.initDataUnsafe?.start_param || "" });
-        if (d.success) { st.user = d.user; st.tasks = d.tasks; st.cfg = d.config; ui(); msg("متصل ومؤمّن ✅"); setTimeout(() => msg(""), 2000); }
-        else msg("خطأ السيرفر: " + (d.details || d.error || "غير معروف"));
+        if (d.success) {
+          st.user = d.user;
+          st.tasks = d.tasks;
+          st.cfg = d.config;
+          ui();
+          renderTasks();
+          msg("متصل ومؤمّن ✅");
+          setTimeout(() => msg(""), 2000);
+        } else {
+          msg("خطأ السيرفر: " + (d.details || d.error || "غير معروف"));
+        }
       } catch (e) { msg("فشل الاتصال: " + e.message); }
+    }
+
+    async function syncTaps() {
+      if (st.isSyncing || st.pendingTaps === 0) return;
+      st.isSyncing = true;
+      const tapsToSend = st.pendingTaps;
+      try {
+        const d = await api("/api/tap", { taps: tapsToSend });
+        if (d.success && d.user) {
+          st.user = d.user;
+          st.pendingTaps = Math.max(0, st.pendingTaps - tapsToSend);
+          ui();
+        }
+      } catch (e) {
+        console.error("Sync failed", e);
+      } finally {
+        st.isSyncing = false;
+        if (st.pendingTaps > 0) {
+          setTimeout(syncTaps, 400);
+        }
+      }
     }
 
     document.getElementById("tapBtn").onclick = () => {
       if (!st.user) return msg("انتظر الاتصال بالسيرفر...");
-      if (st.user.energy <= 0) return msg("نفدت الطاقة! انتظر أو شاهد إعلاناً");
-      st.user.energy--; st.user.balance += st.cfg.TAP_REWARD; st.taps++; ui();
+      const availableEnergy = st.user.energy - st.pendingTaps;
+      if (availableEnergy <= 0) return msg("نفدت الطاقة! انتظر أو شاهد إعلاناً");
+
+      st.pendingTaps++;
+      st.lastLocalTap = Date.now();
+      ui();
+
       clearTimeout(st.timer);
-      st.timer = setTimeout(async () => {
-        const n = st.taps; st.taps = 0;
-        const d = await api("/api/tap", { taps: n });
-        if (d.user) { st.user = d.user; ui(); }
-      }, 600);
+      st.timer = setTimeout(syncTaps, 500);
     };
 
     async function verifyTask(taskId) {
       msg("جاري التحقق...");
       const d = await api("/api/task/verify", { taskId });
-      if (d.success) { st.user = d.user; ui(); msg(`🎉 تم إضافة +${d.reward} SHIB!`); }
+      if (d.success) { st.user = d.user; ui(); renderTasks(); msg(`🎉 تم إضافة +${d.reward} SHIB!`); }
       else msg(d.error || "اشترك في القناة أولاً");
     }
 
     async function watchAd() {
+      if (st.isAdPlaying) return;
       if (!window.Adsgram) return msg("الإعلانات غير متاحة حالياً");
+      st.isAdPlaying = true;
       try {
         await window.Adsgram.init({ blockId: BLOCK_ID }).show();
+        await syncTaps();
         const d = await api("/api/ad/reward");
         if (d.success) { st.user = d.user; ui(); msg("🎉 +500 SHIB وشحن الطاقة 100%!"); }
         else msg(d.error);
       } catch { msg("لم تكتمل مشاهدة الإعلان"); }
+      finally { st.isAdPlaying = false; }
     }
 
     function copyRef() {
@@ -163,17 +217,4 @@
     }
 
     async function withdraw() {
-      const d = await api("/api/withdraw", {
-        method: document.getElementById("wMethod").value,
-        address: document.getElementById("wAddress").value.trim(),
-        amount: parseInt(document.getElementById("wAmount").value, 10)
-      });
-      if (d.success) { st.user = d.user; ui(); msg("✅ تم إرسال طلب السحب بنجاح!"); }
-      else msg(d.error || "بيانات السحب غير صحيحة");
-    }
-
-    setInterval(() => { if (st.user && st.user.energy < st.cfg.MAX_ENERGY) { st.user.energy++; ui(); } }, 2000);
-    init();
-  </script>
-</body>
-</html>
+    
