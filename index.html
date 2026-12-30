@@ -36,26 +36,15 @@
     <div class="balance"><span id="bal">0</span> SHIB</div>
     <div id="msg">جاري الاتصال...</div>
   </div>
-
   <div id="sec-tap" class="section active">
-    <div class="coin-btn" id="tapBtn">
-      <div style="font-size:65px">🐕</div>
-      <div style="font-size:18px;font-weight:bold">اضغط +10</div>
-    </div>
+    <div class="coin-btn" id="tapBtn"><div style="font-size:65px">🐕</div><div style="font-size:18px;font-weight:bold">اضغط +10</div></div>
     <div class="box">
-      <div style="display:flex;justify-content:space-between;font-weight:bold">
-        <span>الطاقة</span>
-        <span><span id="eng">100</span>/<span id="maxEng">100</span></span>
-      </div>
+      <div style="display:flex;justify-content:space-between;font-weight:bold"><span>الطاقة</span><span><span id="eng">100</span>/<span id="maxEng">100</span></span></div>
       <div class="bar-bg"><div class="bar-fill" id="engBar"></div></div>
       <button class="btn" onclick="watchAd()">شاهد إعلان (+500 SHIB + شحن الطاقة)</button>
     </div>
   </div>
-
-  <div id="sec-tasks" class="section">
-    <div id="tasksContainer" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
-  </div>
-
+  <div id="sec-tasks" class="section"><div id="tasksContainer" style="width:100%;display:flex;flex-direction:column;align-items:center"></div></div>
   <div id="sec-ref" class="section">
     <div class="box">
       <h3>ادع أصدقاءك (+500 SHIB)</h3>
@@ -63,175 +52,117 @@
       <button class="btn" onclick="copyRef()">نسخ رابط الإحالة</button>
     </div>
   </div>
-
   <div id="sec-with" class="section">
     <div class="box">
       <h3>سحب عبر Binance Pay (الحد الأدنى 50,000 SHIB)</h3>
-      <select id="wMethod">
-        <option value="Binance Pay">Binance Pay</option>
-      </select>
+      <select id="wMethod"><option value="Binance Pay">Binance Pay</option></select>
       <input type="text" id="wAddress" placeholder="أدخل معرف Binance Pay ID الخاص بك" />
       <input type="number" id="wAmount" placeholder="المبلغ (الحد الأدنى 50,000)" />
       <button class="btn" onclick="withdraw()">تأكيد السحب</button>
     </div>
   </div>
-
   <div class="nav">
     <div class="nav-item active" onclick="tab('tap',this)"><div>👆</div>النقر</div>
     <div class="nav-item" onclick="tab('tasks',this)"><div>🎯</div>المهام</div>
     <div class="nav-item" onclick="tab('ref',this)"><div>👥</div>الإحالة</div>
     <div class="nav-item" onclick="tab('with',this)"><div>💸</div>السحب</div>
   </div>
-
   <script>
     const API = ["https:", "", "polished-violet-6c30.ahmedterpo067.workers.dev"].join("/");
     const BLOCK_ID = "67576";
     const BOT_LINK = ["https:", "", "t.me", "ShibaRewardsApp_bot?startapp="].join("/");
-
     const tg = window.Telegram ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
 
-    let st = {
-      user: null,
-      tasks: new Array(),
-      cfg: { TAP_REWARD: 10, MAX_ENERGY: 100, RECHARGE_SEC: 2 },
-      pending: 0,
-      syncing: false,
-      timer: null
-    };
-
+    let st = { user: null, tasks: new Array(), cfg: { TAP_REWARD: 10, MAX_ENERGY: 100, RECHARGE_SEC: 2 }, pending: 0, syncing: false, timer: null };
     const msg = (t) => { document.getElementById("msg").innerText = t || ""; };
-
     const tab = (n, b) => {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
       document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
       document.getElementById("sec-" + n).classList.add("active");
       b.classList.add("active");
     };
-
     async function api(ep, body) {
-      const r = await fetch(API + ep, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.assign({ initData: tg ? tg.initData : "" }, body || {}))
-      });
+      const r = await fetch(API + ep, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ initData: tg ? tg.initData : "" }, body || {})) });
       return r.json();
     }
-
     function ui() {
       if (!st.user) return;
       const tapRew = (st.cfg && st.cfg.TAP_REWARD) ? st.cfg.TAP_REWARD : 10;
       const maxEng = (st.cfg && st.cfg.MAX_ENERGY) ? st.cfg.MAX_ENERGY : 100;
       const bal = (st.user.balance || 0) + (st.pending * tapRew);
       const eng = Math.max(0, (st.user.energy || 0) - st.pending);
-
       document.getElementById("bal").innerText = bal.toLocaleString();
       document.getElementById("eng").innerText = eng;
       document.getElementById("maxEng").innerText = maxEng;
       document.getElementById("engBar").style.width = Math.min(100, (eng / maxEng) * 100) + "%";
       document.getElementById("refCount").innerText = st.user.referrals || 0;
     }
-
     function renderTasks() {
       const box = document.getElementById("tasksContainer");
       box.innerHTML = "";
-      if (!st.tasks || st.tasks.length === 0) {
-        box.innerHTML = '<div class="box"><p style="color:#aaa">لا توجد مهام متاحة حالياً</p></div>';
-        return;
-      }
+      if (!st.tasks || st.tasks.length === 0) { box.innerHTML = '<div class="box"><p style="color:#aaa">لا توجد مهام متاحة حالياً</p></div>'; return; }
       const doneList = (st.user && st.user.completedTasks) ? st.user.completedTasks : new Array();
       st.tasks.forEach(t => {
         const done = doneList.includes(t.id);
         const div = document.createElement("div");
         div.className = "box";
-        div.innerHTML = `
-          <h4>${t.title}</h4>
-          <p style="color:#f5a623;margin:6px 0;font-weight:bold">+${t.reward} SHIB</p>
-          ${done
-            ? '<button class="btn" disabled>تم الإنجاز ✅</button>'
-            : `<button class="btn btn-blue" onclick="openTask('${t.url}')">1. الذهاب للقناة</button>
-               <button class="btn" onclick="verifyTask('${t.id}')">2. تحقق واستلم المكافأة</button>`
-          }
-        `;
+        div.innerHTML = `<h4>${t.title}</h4><p style="color:#f5a623;margin:6px 0;font-weight:bold">+${t.reward} SHIB</p>` +
+          (done ? '<button class="btn" disabled>تم الإنجاز ✅</button>' : `<button class="btn btn-blue" onclick="openTask('${t.url}')">1. الذهاب للقناة</button><button class="btn" onclick="verifyTask('${t.id}')">2. تحقق واستلم المكافأة</button>`);
         box.appendChild(div);
       });
     }
-
-    function openTask(url) {
-      if (tg && tg.openTelegramLink && url.includes("t.me")) tg.openTelegramLink(url);
-      else window.open(url, "_blank");
-    }
-
+    function openTask(url) { if (tg && tg.openTelegramLink && url.includes("t.me")) tg.openTelegramLink(url); else window.open(url, "_blank"); }
     async function syncTaps() {
       if (st.syncing || st.pending === 0) return;
       st.syncing = true;
       const n = st.pending;
       try {
         const d = await api("/api/tap", { taps: n });
-        if (d.success && d.user) {
-          st.user = d.user;
-          st.pending = Math.max(0, st.pending - n);
-          ui();
-        }
+        if (d.success && d.user) { st.user = d.user; st.pending = Math.max(0, st.pending - n); ui(); }
       } catch (e) {}
       st.syncing = false;
       if (st.pending > 0) setTimeout(syncTaps, 400);
     }
-
     document.getElementById("tapBtn").onclick = () => {
       if (!st.user) return msg("انتظر الاتصال بالسيرفر...");
       if ((st.user.energy || 0) - st.pending <= 0) return msg("نفدت الطاقة! شاهد إعلاناً للشحن");
-      st.pending++;
-      ui();
+      st.pending++; ui();
       if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
       clearTimeout(st.timer);
       st.timer = setTimeout(syncTaps, 500);
     };
-
     async function verifyTask(taskId) {
       msg("جاري التحقق...");
       try {
         const d = await api("/api/task/verify", { taskId: taskId });
-        if (d.success && d.user) {
-          st.user = d.user;
-          ui();
-          renderTasks();
-          msg("🎉 +" + d.reward + " SHIB!");
-        } else {
-          msg(d.error || "اشترك في القناة أولاً");
-        }
-      } catch (e) {
-        msg("خطأ في التحقق");
-      }
+        if (d.success && d.user) { st.user = d.user; ui(); renderTasks(); msg("🎉 +" + d.reward + " SHIB!"); }
+        else msg(d.error || "اشترك في القناة أولاً");
+      } catch (e) { msg("خطأ في التحقق"); }
     }
-
     async function watchAd() {
       if (!window.Adsgram) return msg("الإعلانات غير متاحة حالياً");
       try {
         await window.Adsgram.init({ blockId: BLOCK_ID }).show();
         await syncTaps();
         const d = await api("/api/ad/reward");
-        if (d.success && d.user) {
-          st.user = d.user;
-          ui();
-          msg("🎉 +500 SHIB وشحن الطاقة 100%!");
-        } else {
-          msg(d.error || "انتظر قليلاً");
-        }
-      } catch (e) {
-        msg("لم يكتمل الإعلان");
-      }
+        if (d.success && d.user) { st.user = d.user; ui(); msg("🎉 +500 SHIB وشحن الطاقة 100%!"); }
+        else msg(d.error || "انتظر قليلاً");
+      } catch (e) { msg("لم يكتمل الإعلان"); }
     }
-
-    function copyRef() {
-      if (!st.user) return;
-      navigator.clipboard.writeText(BOT_LINK + st.user.id);
-      msg("✅ تم نسخ رابط الإحالة!");
-    }
-
+    function copyRef() { if (!st.user) return; navigator.clipboard.writeText(BOT_LINK + st.user.id); msg("✅ تم نسخ رابط الإحالة!"); }
     async function withdraw() {
       const address = document.getElementById("wAddress").value.trim();
       const amount = parseInt(document.getElementById("wAmount").value, 10);
       if (!address || isNaN(amount) || amount < 50000) return msg("الحد الأدنى للسحب 50,000 SHIB");
       await syncTaps();
+      msg("جاري إرسال الطلب...");
+      try {
+        const d = await api("/api/withdraw", { method: "Binance Pay", address: address, amount: amount });
+        if (d.success && d.user) { st.user = d.user; ui(); msg("✅ تم إرسال طلب السحب بنجاح!"); }
+        else msg(d.error || "فشل السحب");
+      } catch (e) { msg("خطأ في الاتصال"); }
+    }
+    setInterval(() => {
+      if (!st.user || st.pending > 0) return;
     
