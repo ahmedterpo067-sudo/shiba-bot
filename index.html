@@ -236,4 +236,55 @@
       if (!address || isNaN(amount) || amount < 50000) return msg("الحد الأدنى للسحب 50,000 SHIB");
       await syncTaps();
       msg("جاري إرسال الطلب...");
-    
+       try {
+        const d = await api("/api/withdraw", {
+          method: document.getElementById("wMethod").value,
+          address: address,
+          amount: amount
+        });
+        if (d.success && d.user) {
+          st.user = d.user;
+          ui();
+          msg("✅ تم إرسال طلب السحب بنجاح!");
+        } else {
+          msg(d.error || "فشل السحب");
+        }
+      } catch (e) {
+        msg("خطأ في الاتصال");
+      }
+    }
+
+    setInterval(() => {
+      if (!st.user || st.pending > 0) return;
+      const maxEng = (st.cfg && st.cfg.MAX_ENERGY) ? st.cfg.MAX_ENERGY : 100;
+      if (st.user.energy < maxEng) {
+        st.user.energy++;
+        ui();
+      }
+    }, 2000);
+
+    async function init() {
+      try {
+        const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ? tg.initDataUnsafe.start_param : "";
+        const d = await api("/api/init", { startParam: startParam });
+        if (d.success && d.user) {
+          st.user = d.user;
+          st.tasks = Array.isArray(d.tasks) ? d.tasks : new Array();
+          if (d.cfg) st.cfg = d.cfg;
+          ui();
+          renderTasks();
+          msg("متصل ✅");
+          setTimeout(() => msg(""), 2000);
+        } else {
+          msg(d.error || "فشل تحميل البيانات");
+        }
+      } catch (e) {
+        msg("خطأ اتصال: " + e.message);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
+
