@@ -66,13 +66,12 @@
 
   <div id="sec-with" class="section">
     <div class="box">
-      <h3>سحب (الحد الأدنى 50,000 SHIB)</h3>
+      <h3>سحب عبر Binance Pay (الحد الأدنى 50,000 SHIB)</h3>
       <select id="wMethod">
         <option value="Binance Pay">Binance Pay</option>
-        <option value="FaucetPay">FaucetPay</option>
       </select>
-      <input type="text" id="wAddress" placeholder="Binance Pay ID أو إيميل FaucetPay" />
-      <input type="number" id="wAmount" placeholder="المبلغ" />
+      <input type="text" id="wAddress" placeholder="أدخل معرف Binance Pay ID الخاص بك" />
+      <input type="number" id="wAmount" placeholder="المبلغ (الحد الأدنى 50,000)" />
       <button class="btn" onclick="withdraw()">تأكيد السحب</button>
     </div>
   </div>
@@ -85,9 +84,9 @@
   </div>
 
   <script>
-    const API = "https://" + "polished-violet-6c30.ahmedterpo067.workers.dev";
+    const API = ["https:", "", "polished-violet-6c30.ahmedterpo067.workers.dev"].join("/");
     const BLOCK_ID = "67576";
-    const BOT_LINK = "https://" + "t.me/ShibaRewardsApp_bot?startapp=";
+    const BOT_LINK = ["https:", "", "t.me", "ShibaRewardsApp_bot?startapp="].join("/");
 
     const tg = window.Telegram ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
@@ -235,56 +234,4 @@
       const amount = parseInt(document.getElementById("wAmount").value, 10);
       if (!address || isNaN(amount) || amount < 50000) return msg("الحد الأدنى للسحب 50,000 SHIB");
       await syncTaps();
-      msg("جاري إرسال الطلب...");
-       try {
-        const d = await api("/api/withdraw", {
-          method: document.getElementById("wMethod").value,
-          address: address,
-          amount: amount
-        });
-        if (d.success && d.user) {
-          st.user = d.user;
-          ui();
-          msg("✅ تم إرسال طلب السحب بنجاح!");
-        } else {
-          msg(d.error || "فشل السحب");
-        }
-      } catch (e) {
-        msg("خطأ في الاتصال");
-      }
-    }
-
-    setInterval(() => {
-      if (!st.user || st.pending > 0) return;
-      const maxEng = (st.cfg && st.cfg.MAX_ENERGY) ? st.cfg.MAX_ENERGY : 100;
-      if (st.user.energy < maxEng) {
-        st.user.energy++;
-        ui();
-      }
-    }, 2000);
-
-    async function init() {
-      try {
-        const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ? tg.initDataUnsafe.start_param : "";
-        const d = await api("/api/init", { startParam: startParam });
-        if (d.success && d.user) {
-          st.user = d.user;
-          st.tasks = Array.isArray(d.tasks) ? d.tasks : new Array();
-          if (d.cfg) st.cfg = d.cfg;
-          ui();
-          renderTasks();
-          msg("متصل ✅");
-          setTimeout(() => msg(""), 2000);
-        } else {
-          msg(d.error || "فشل تحميل البيانات");
-        }
-      } catch (e) {
-        msg("خطأ اتصال: " + e.message);
-      }
-    }
-
-    init();
-  </script>
-</body>
-</html>
-
+    
