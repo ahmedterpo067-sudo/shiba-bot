@@ -85,16 +85,16 @@
   </div>
 
   <script>
-    const API = ["https://", "polished-violet-6c30", ".ahmedterpo067", ".workers.dev"].join("");
+    const API = "https://" + "polished-violet-6c30.ahmedterpo067.workers.dev";
     const BLOCK_ID = "67576";
-    const BOT_LINK = ["https://", "t.me/ShibaRewardsApp_bot?startapp="].join("");
+    const BOT_LINK = "https://" + "t.me/ShibaRewardsApp_bot?startapp=";
 
     const tg = window.Telegram ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
 
     let st = {
       user: null,
-      tasks: [],
+      tasks: new Array(),
       cfg: { TAP_REWARD: 10, MAX_ENERGY: 100, RECHARGE_SEC: 2 },
       pending: 0,
       syncing: false,
@@ -140,7 +140,7 @@
         box.innerHTML = '<div class="box"><p style="color:#aaa">لا توجد مهام متاحة حالياً</p></div>';
         return;
       }
-      const doneList = (st.user && st.user.completedTasks) ? st.user.completedTasks : [];
+      const doneList = (st.user && st.user.completedTasks) ? st.user.completedTasks : new Array();
       st.tasks.forEach(t => {
         const done = doneList.includes(t.id);
         const div = document.createElement("div");
@@ -235,4 +235,5 @@
       const amount = parseInt(document.getElementById("wAmount").value, 10);
       if (!address || isNaN(amount) || amount < 50000) return msg("الحد الأدنى للسحب 50,000 SHIB");
       await syncTaps();
+      msg("جاري إرسال الطلب...");
     
