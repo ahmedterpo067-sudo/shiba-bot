@@ -70,32 +70,12 @@
     <div class="nav-item" onclick="tab('with',this)"><div>💸</div>السحب</div>
   </div>
   <script>
-    const API=["https:","","polished-violet-6c30.ahmedterpo067.workers.dev"].join("/");
-    const BLOCK_ID="67576",BOT_LINK=["https:","","t.me","ShibaRewardsApp_bot?startapp="].join("/");
+    const API=["https:","","polished-violet-6c30.ahmedterpo067.workers.dev"].join("/"),BLOCK_ID="67576",BOT_LINK=["https:","","t.me","ShibaRewardsApp_bot?startapp="].join("/");
     const tg=window.Telegram?window.Telegram.WebApp:null;if(tg){tg.ready();tg.expand();}
     let st={user:null,tasks:[],cfg:{TAP_REWARD:10,MAX_ENERGY:100,ENERGY_REGEN_SEC:2},boostEnd:0,pending:0,syncing:false,timer:null};
-    const msg=(t,e=0)=>{const el=document.getElementById("msg");el.style.color=e?"#ff6b6b":"#ffd166";el.textContent=t;};
-    const isB=()=>Date.now()<st.boostEnd;
+    const msg=(t,e=0)=>{const el=document.getElementById("msg");el.style.color=e?"#ff6b6b":"#ffd166";el.textContent=t;},isB=()=>Date.now()<st.boostEnd;
     const api=(p,b={})=>fetch(API+p,{method:"POST",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":tg?tg.initData:""},body:JSON.stringify(b)}).then(r=>r.json());
-    function render(){
-      if(!st.user)return;
-      const b=isB(),tv=st.cfg.TAP_REWARD*(b?2:1);
-      document.getElementById("bal").textContent=Number(st.user.balance).toLocaleString();
-      document.getElementById("eng").textContent=st.user.energy;
-      document.getElementById("maxEng").textContent=st.cfg.MAX_ENERGY;
-      document.getElementById("engBar").style.width=((st.user.energy/st.cfg.MAX_ENERGY)*100)+"%";
-      document.getElementById("refCount").textContent=st.user.referrals||0;
-      document.getElementById("tapLabel").textContent="اضغط +"+tv;
-      document.getElementById("tapBtn").classList.toggle("boosted",b);
-      const bb=document.getElementById("boostBtn");
-      bb.disabled=b;bb.textContent=b?"⚡ مضاعف 2x نشط ("+Math.ceil((st.boostEnd-Date.now())/1000)+" ثانية)":"⚡ مضاعفة النقر 2x لمدة دقيقة (شاهد إعلان)";
-      const box=document.getElementById("tasksContainer");box.innerHTML="";
-      st.tasks.forEach(t=>{
-        const d=(st.user.completedTasks||[]).includes(t.id),div=document.createElement("div");div.className="box";
-        div.innerHTML=`<h4>${t.title}</h4><p style="color:#f5a623;font-weight:bold;margin:6px 0">+${t.reward} SHIB</p>`+(d?`<button class="btn" disabled>تم الإنجاز ✅</button>`:`<button class="btn btn-blue" onclick="openTask('${t.url}')">اشتراك في القناة</button><button class="btn" onclick="checkTask('${t.id}')">تحقق واستلم المكافأة</button>`);
-        box.appendChild(div);
-      });
-    }
+    function render(){if(!st.user)return;const b=isB(),tv=st.cfg.TAP_REWARD*(b?2:1);document.getElementById("bal").textContent=Number(st.user.balance).toLocaleString();document.getElementById("eng").textContent=st.user.energy;document.getElementById("maxEng").textContent=st.cfg.MAX_ENERGY;document.getElementById("engBar").style.width=((st.user.energy/st.cfg.MAX_ENERGY)*100)+"%";document.getElementById("refCount").textContent=st.user.referrals||0;document.getElementById("tapLabel").textContent="اضغط +"+tv;document.getElementById("tapBtn").classList.toggle("boosted",b);const bb=document.getElementById("boostBtn");bb.disabled=b;bb.textContent=b?"⚡ مضاعف 2x نشط ("+Math.ceil((st.boostEnd-Date.now())/1000)+" ثانية)":"⚡ مضاعفة النقر 2x لمدة دقيقة (شاهد إعلان)";const box=document.getElementById("tasksContainer");box.innerHTML="";st.tasks.forEach(t=>{const d=(st.user.completedTasks||[]).includes(t.id),div=document.createElement("div");div.className="box";div.innerHTML=`<h4>${t.title}</h4><p style="color:#f5a623;font-weight:bold;margin:6px 0">+${t.reward} SHIB</p>`+(d?`<button class="btn" disabled>تم الإنجاز ✅</button>`:`<button class="btn btn-blue" onclick="openTask('${t.url}')">اشتراك في القناة</button><button class="btn" onclick="checkTask('${t.id}')">تحقق واستلم المكافأة</button>`);box.appendChild(div);});}
     const openTask=u=>tg?.openTelegramLink?tg.openTelegramLink(u):window.open(u,"_blank");
     async function checkTask(taskId){msg("جاري التحقق...");const r=await api("/api/task",{taskId});if(r.ok){st.user.balance=r.balance;st.user.completedTasks=r.completedTasks;render();msg("تم استلام المكافأة! 🎉");}else msg(r.error||"فشل التحقق",1);}
     async function init(){try{const r=await api("/api/sync",{startParam:tg?.initDataUnsafe?.start_param||""});if(!r.ok)return msg(r.error||"افتح التطبيق من تليجرام",1);st.user=r.user;st.tasks=r.tasks||[];st.cfg=r.cfg||st.cfg;if(r.user.boostUntil>r.now)st.boostEnd=Date.now()+(r.user.boostUntil-r.now);render();msg("متصل بنجاح ✅");setInterval(()=>{if(st.user&&st.user.energy<st.cfg.MAX_ENERGY)st.user.energy++;render();},1000);}catch{msg("خطأ في الاتصال بالسيرفر",1);}}
@@ -106,4 +86,6 @@
     async function withdraw(){const method=document.getElementById("wMethod").value,wallet=document.getElementById("wAddress").value.trim(),amount=Number(document.getElementById("wAmount").value);if(!wallet)return msg("أدخل معرف Binance Pay ID",1);if(!amount||amount<50000)return msg("الحد الأدنى 50,000 SHIB",1);msg("جاري إرسال الطلب...");const r=await api("/api/withdraw",{method,wallet,amount});if(r.ok){st.user.balance=r.balance;document.getElementById("wAmount").value="";render();msg("تم إرسال طلب السحب بنجاح! ✅");}else msg(r.error||"فشل السحب",1);}
     function tab(n,el){document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));document.getElementById("sec-"+n).classList.add("active");document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));el.classList.add("active");}
     init();
-    
+  </script>
+</body>
+</html>
