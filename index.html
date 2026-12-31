@@ -34,26 +34,15 @@
     <div class="balance"><span id="bal">0</span> SHIB</div>
     <div id="msg">جاري الاتصال...</div>
   </div>
-
   <div id="sec-tap" class="section active">
-    <div class="coin-btn" id="tapBtn">
-      <div style="font-size:65px">🐕</div>
-      <div style="font-size:18px;font-weight:bold">اضغط +10</div>
-    </div>
+    <div class="coin-btn" id="tapBtn"><div style="font-size:65px">🐕</div><div style="font-size:18px;font-weight:bold">اضغط +10</div></div>
     <div class="box">
-      <div style="display:flex;justify-content:space-between;font-weight:bold">
-        <span>الطاقة</span>
-        <span><span id="eng">100</span>/<span id="maxEng">100</span></span>
-      </div>
+      <div style="display:flex;justify-content:space-between;font-weight:bold"><span>الطاقة</span><span><span id="eng">100</span>/<span id="maxEng">100</span></span></div>
       <div class="bar-bg"><div class="bar-fill" id="engBar"></div></div>
-      <button class="btn" id="adBtn" onclick="watchAd()">شاهد إعلان (+500 SHIB + شحن الطاقة)</button>
+      <button class="btn" onclick="watchAd()">شاهد إعلان (+500 SHIB + شحن الطاقة)</button>
     </div>
   </div>
-
-  <div id="sec-tasks" class="section">
-    <div id="tasksContainer" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
-  </div>
-
+  <div id="sec-tasks" class="section"><div id="tasksContainer" style="width:100%;display:flex;flex-direction:column;align-items:center"></div></div>
   <div id="sec-ref" class="section">
     <div class="box">
       <h3>ادع أصدقاءك (+500 SHIB)</h3>
@@ -61,7 +50,6 @@
       <button class="btn" onclick="copyRef()">نسخ رابط الإحالة</button>
     </div>
   </div>
-
   <div id="sec-with" class="section">
     <div class="box">
       <h3>سحب عبر Binance Pay (الحد الأدنى 50,000 SHIB)</h3>
@@ -71,14 +59,12 @@
       <button class="btn" onclick="withdraw()">تأكيد السحب</button>
     </div>
   </div>
-
   <div class="nav">
     <div class="nav-item active" onclick="tab('tap',this)"><div>👆</div>النقر</div>
     <div class="nav-item" onclick="tab('tasks',this)"><div>🎯</div>المهام</div>
     <div class="nav-item" onclick="tab('ref',this)"><div>👥</div>الإحالة</div>
     <div class="nav-item" onclick="tab('with',this)"><div>💸</div>السحب</div>
   </div>
-
   <script>
     const API = "https://workers.dev";
     const BLOCK_ID = "67576";
@@ -86,29 +72,13 @@
     const tg = window.Telegram ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
 
-    let st = {
-      user: null,
-      tasks: [],
-      cfg: { TAP_REWARD: 10, MAX_ENERGY: 100, ENERGY_REGEN_SEC: 2 },
-      pending: 0,
-      syncing: false,
-      timer: null
-    };
-
-    const msg = (t, err = false) => {
-      const el = document.getElementById("msg");
-      el.style.color = err ? "#ff6b6b" : "#ffd166";
-      el.textContent = t;
-    };
+    let st = { user: null, tasks: [], cfg: { TAP_REWARD: 10, MAX_ENERGY: 100, ENERGY_REGEN_SEC: 2 }, pending: 0, syncing: false, timer: null };
+    const msg = (t, err = false) => { const el = document.getElementById("msg"); el.style.color = err ? "#ff6b6b" : "#ffd166"; el.textContent = t; };
 
     async function api(path, body = {}) {
-      const initData = tg ? tg.initData : "";
       const res = await fetch(API + path, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Telegram-Init-Data": initData
-        },
+        headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg ? tg.initData : "" },
         body: JSON.stringify(body)
       });
       return await res.json();
@@ -121,135 +91,83 @@
       document.getElementById("maxEng").textContent = st.cfg.MAX_ENERGY;
       document.getElementById("engBar").style.width = ((st.user.energy / st.cfg.MAX_ENERGY) * 100) + "%";
       document.getElementById("refCount").textContent = st.user.referrals || 0;
-      renderTasks();
-    }
-
-    function renderTasks() {
       const box = document.getElementById("tasksContainer");
       box.innerHTML = "";
       st.tasks.forEach(t => {
         const done = (st.user.completedTasks || []).includes(t.id);
         const div = document.createElement("div");
         div.className = "box";
-        div.innerHTML = `
-          <h4>${t.title}</h4>
-          <p style="color:#f5a623;font-weight:bold;margin:6px 0">+${t.reward} SHIB</p>
-          ${done
-            ? `<button class="btn" disabled>تم الإنجاز ✅</button>`
-            : `<button class="btn btn-blue" onclick="openTask('${t.url}')">اشتراك في القناة</button>
-               <button class="btn" onclick="checkTask('${t.id}')">تحقق واستلم المكافأة</button>`
-          }
-        `;
+        div.innerHTML = `<h4>${t.title}</h4><p style="color:#f5a623;font-weight:bold;margin:6px 0">+${t.reward} SHIB</p>` +
+          (done ? `<button class="btn" disabled>تم الإنجاز ✅</button>` : `<button class="btn btn-blue" onclick="openTask('${t.url}')">اشتراك في القناة</button><button class="btn" onclick="checkTask('${t.id}')">تحقق واستلم المكافأة</button>`);
         box.appendChild(div);
       });
     }
 
-    function openTask(url) {
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
-      else window.open(url, "_blank");
-    }
+    function openTask(url) { tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, "_blank"); }
 
     async function checkTask(taskId) {
-      msg("جاري التحقق من الاشتراك...");
+      msg("جاري التحقق...");
       const r = await api("/api/task", { taskId });
-      if (r.ok) {
-        st.user.balance = r.balance;
-        st.user.completedTasks = r.completedTasks;
-        render();
-        msg("تم إضافة مكافأة المهمة بنجاح! 🎉");
-      } else {
-        msg(r.error || "فشل التحقق", true);
-      }
+      if (r.ok) { st.user.balance = r.balance; st.user.completedTasks = r.completedTasks; render(); msg("تم استلام المكافأة! 🎉"); }
+      else msg(r.error || "فشل التحقق", true);
     }
 
     async function init() {
       try {
-        const startParam = tg?.initDataUnsafe?.start_param || "";
-        const r = await api("/api/sync", { startParam });
-        if (!r.ok) {
-          msg(r.error || "افتح التطبيق من داخل تليجرام", true);
-          return;
-        }
-        st.user = r.user;
-        st.tasks = r.tasks || [];
-        st.cfg = r.cfg || st.cfg;
-        render();
-        msg("متصل بنجاح ✅");
-
-        // شحن الطاقة محلياً كل 2 ثانية للمطابقة البصرية
-        setInterval(() => {
-          if (st.user && st.user.energy < st.cfg.MAX_ENERGY) {
-            st.user.energy++;
-            render();
-          }
-        }, (st.cfg.ENERGY_REGEN_SEC || 2) * 1000);
-      } catch (e) {
-        msg("خطأ في الاتصال بالسيرفر", true);
-      }
+        const r = await api("/api/sync", { startParam: tg?.initDataUnsafe?.start_param || "" });
+        if (!r.ok) return msg(r.error || "افتح التطبيق من تليجرام", true);
+        st.user = r.user; st.tasks = r.tasks || []; st.cfg = r.cfg || st.cfg;
+        render(); msg("متصل بنجاح ✅");
+        setInterval(() => { if (st.user && st.user.energy < st.cfg.MAX_ENERGY) { st.user.energy++; render(); } }, (st.cfg.ENERGY_REGEN_SEC || 2) * 1000);
+      } catch (e) { msg("خطأ في الاتصال بالسيرفر", true); }
     }
 
-    // النقر وتجميع النقرات لإرسالها دفعة واحدة للسيرفر
     document.getElementById("tapBtn").addEventListener("click", () => {
-      if (!st.user || st.user.energy <= 0) {
-        msg("نفدت الطاقة! شاهد إعلاناً للشحن.", true);
-        return;
-      }
-      st.user.energy--;
-      st.user.balance += st.cfg.TAP_REWARD;
-      st.pending++;
-      render();
-      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
-
-      clearTimeout(st.timer);
-      st.timer = setTimeout(flushTaps, 600);
+      if (!st.user || st.user.energy <= 0) return msg("نفدت الطاقة! شاهد إعلاناً.", true);
+      st.user.energy--; st.user.balance += st.cfg.TAP_REWARD; st.pending++; render();
+      tg?.HapticFeedback?.impactOccurred("light");
+      clearTimeout(st.timer); st.timer = setTimeout(flushTaps, 600);
     });
 
     async function flushTaps() {
       if (st.pending <= 0 || st.syncing) return;
-      const count = st.pending;
-      st.pending = 0;
-      st.syncing = true;
+      const count = st.pending; st.pending = 0; st.syncing = true;
       try {
         const r = await api("/api/tap", { taps: count });
-        if (r.ok) {
-          st.user.balance = r.balance + (st.pending * st.cfg.TAP_REWARD);
-          st.user.energy = Math.max(0, r.energy - st.pending);
-          render();
-        }
-      } finally {
-        st.syncing = false;
-        if (st.pending > 0) flushTaps();
-      }
+        if (r.ok) { st.user.balance = r.balance + (st.pending * st.cfg.TAP_REWARD); st.user.energy = Math.max(0, r.energy - st.pending); render(); }
+      } finally { st.syncing = false; if (st.pending > 0) flushTaps(); }
     }
 
     async function watchAd() {
-      if (!window.Adsgram) {
-        msg("نظام الإعلانات غير جاهز حالياً", true);
-        return;
-      }
+      if (!window.Adsgram) return msg("الإعلانات غير جاهزة", true);
       msg("جاري تحميل الإعلان...");
       try {
-        const AdController = window.Adsgram.init({ blockId: BLOCK_ID });
-        await AdController.show();
+        await window.Adsgram.init({ blockId: BLOCK_ID }).show();
         const r = await api("/api/ad");
-        if (r.ok) {
-          st.user.balance = r.balance;
-          st.user.energy = r.energy;
-          render();
-          msg("تمت إضافة +500 SHIB وشحن الطاقة 100%! 🎉");
-        } else {
-          msg(r.error || "انتظر قليلاً قبل الإعلان التالي", true);
-        }
-      } catch (e) {
-        msg("لم يكتمل الإعلان أو لا تتوفر إعلانات حالياً", true);
-      }
+        if (r.ok) { st.user.balance = r.balance; st.user.energy = r.energy; render(); msg("تمت إضافة +500 SHIB وشحن الطاقة! 🎉"); }
+        else msg(r.error || "انتظر قليلاً", true);
+      } catch (e) { msg("لم يكتمل الإعلان", true); }
     }
 
-    function copyRef() {
-      if (!st.user) return;
-      const link = BOT_LINK + st.user.id;
-      navigator.clipboard.writeText(link);
-      msg("تم نسخ رابط الإحالة الخاص بك! 📋");
+    function copyRef() { if (st.user) { navigator.clipboard.writeText(BOT_LINK + st.user.id); msg("تم نسخ رابط الإحالة! 📋"); } }
+
+    async function withdraw() {
+      const method = document.getElementById("wMethod").value, wallet = document.getElementById("wAddress").value.trim(), amount = Number(document.getElementById("wAmount").value);
+      if (!wallet) return msg("أدخل معرف Binance Pay ID", true);
+      if (!amount || amount < 50000) return msg("الحد الأدنى 50,000 SHIB", true);
+      msg("جاري إرسال الطلب...");
+      const r = await api("/api/withdraw", { method, wallet, amount });
+      if (r.ok) { st.user.balance = r.balance; document.getElementById("wAmount").value = ""; render(); msg("تم إرسال طلب السحب بنجاح! ✅"); }
+      else msg(r.error || "فشل السحب", true);
     }
 
-    
+    function tab(name, el) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById("sec-" + name).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      el.classList.add("active");
+    }
+    init();
+  </script>
+</body>
+</html>
