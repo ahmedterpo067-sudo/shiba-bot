@@ -11,17 +11,19 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; user-select: none; }
     body { background: #14100a; color: #fff; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; }
-    .header { text-align: center; padding: 20px 15px 8px; }
-    .balance { font-size: 36px; font-weight: 800; color: #f5a623; margin: 5px 0; }
+    .header { text-align: center; padding: 18px 15px 6px; }
+    .balance { font-size: 36px; font-weight: 800; color: #f5a623; margin: 4px 0; }
     .section { display: none; flex: 1; padding: 12px; flex-direction: column; align-items: center; justify-content: center; }
     .section.active { display: flex; }
-    .coin-btn { width: 190px; height: 190px; border-radius: 50%; background: #e09619; border: 8px solid #ffd166; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; margin: 10px 0; transition: transform .08s; }
+    .coin-btn { width: 185px; height: 185px; border-radius: 50%; background: #e09619; border: 8px solid #ffd166; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; margin: 8px 0; transition: transform .08s; }
     .coin-btn:active { transform: scale(.93); }
-    .box { width: 100%; max-width: 360px; background: #1c1c1e; padding: 15px; border-radius: 16px; border: 1px solid #333; margin-top: 10px; text-align: center; }
-    .bar-bg { width: 100%; height: 10px; background: #333; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+    .coin-btn.boosted { background: #d946ef; border-color: #f0abfc; box-shadow: 0 0 25px rgba(217, 70, 239, 0.5); }
+    .box { width: 100%; max-width: 360px; background: #1c1c1e; padding: 14px; border-radius: 16px; border: 1px solid #333; margin-top: 10px; text-align: center; }
+    .bar-bg { width: 100%; height: 10px; background: #333; border-radius: 10px; overflow: hidden; margin: 8px 0; }
     .bar-fill { height: 100%; background: #f5a623; width: 100%; transition: width .2s; }
-    .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; background: #10b981; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; background: #10b981; color: #fff; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 8px; }
     .btn-blue { background: #2563eb; }
+    .btn-boost { background: linear-gradient(45deg, #9333ea, #db2777); }
     .btn:disabled { background: #444; color: #888; cursor: not-allowed; }
     input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #444; background: #121212; color: #fff; margin-top: 8px; }
     .nav { display: flex; background: #161618; border-top: 1px solid #2c2c2e; padding: 8px 0; }
@@ -37,14 +39,22 @@
     <div id="msg">جاري الاتصال...</div>
   </div>
   <div id="sec-tap" class="section active">
-    <div class="coin-btn" id="tapBtn"><div style="font-size:65px">🐕</div><div style="font-size:18px;font-weight:bold">اضغط +10</div></div>
+    <div class="coin-btn" id="tapBtn"><div style="font-size:62px">🐕</div><div id="tapLabel" style="font-size:18px;font-weight:bold">اضغط +10</div></div>
     <div class="box">
       <div style="display:flex;justify-content:space-between;font-weight:bold"><span>الطاقة</span><span><span id="eng">100</span>/<span id="maxEng">100</span></span></div>
       <div class="bar-bg"><div class="bar-fill" id="engBar"></div></div>
-      <button class="btn" onclick="watchAd()">شاهد إعلان (+500 SHIB + شحن الطاقة)</button>
+      <button class="btn" onclick="watchAd('reward')">🎬 شاهد إعلان (+500 SHIB + شحن الطاقة)</button>
+      <button class="btn btn-boost" id="boostBtn" onclick="watchAd('boost')">⚡ مضاعفة النقر 2x لمدة دقيقة (شاهد إعلان)</button>
     </div>
   </div>
-  <div id="sec-tasks" class="section"><div id="tasksContainer" style="width:100%;display:flex;flex-direction:column;align-items:center"></div></div>
+  <div id="sec-tasks" class="section">
+    <div class="box">
+      <h4>🎬 إعلان مكافآت سريع</h4>
+      <p style="color:#f5a623;font-weight:bold;margin:6px 0">+500 SHIB + شحن الطاقة</p>
+      <button class="btn" onclick="watchAd('reward')">شاهد الإعلان الآن</button>
+    </div>
+    <div id="tasksContainer" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
+  </div>
   <div id="sec-ref" class="section">
     <div class="box">
       <h3>ادع أصدقاءك (+500 SHIB)</h3>
@@ -73,102 +83,72 @@
     const BOT_LINK = ["https:", "", "t.me", "ShibaRewardsApp_bot?startapp="].join("/");
     const tg = window.Telegram ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
-
-    let st = { user: null, tasks: [], cfg: { TAP_REWARD: 10, MAX_ENERGY: 100, ENERGY_REGEN_SEC: 2 }, pending: 0, syncing: false, timer: null };
+    let st = { user: null, tasks: [], cfg: { TAP_REWARD: 10, MAX_ENERGY: 100, ENERGY_REGEN_SEC: 2 }, boostEnd: 0, pending: 0, syncing: false, timer: null };
     const msg = (t, err = false) => { const el = document.getElementById("msg"); el.style.color = err ? "#ff6b6b" : "#ffd166"; el.textContent = t; };
-
+    const isBoosted = () => Date.now() < st.boostEnd;
     async function api(path, body = {}) {
-      const res = await fetch(API + path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg ? tg.initData : "" },
-        body: JSON.stringify(body)
-      });
+      const res = await fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg ? tg.initData : "" }, body: JSON.stringify(body) });
       return await res.json();
     }
-
     function render() {
       if (!st.user) return;
+      const boosted = isBoosted(), tapVal = st.cfg.TAP_REWARD * (boosted ? 2 : 1);
       document.getElementById("bal").textContent = Number(st.user.balance).toLocaleString();
       document.getElementById("eng").textContent = st.user.energy;
       document.getElementById("maxEng").textContent = st.cfg.MAX_ENERGY;
       document.getElementById("engBar").style.width = ((st.user.energy / st.cfg.MAX_ENERGY) * 100) + "%";
       document.getElementById("refCount").textContent = st.user.referrals || 0;
-      const box = document.getElementById("tasksContainer");
-      box.innerHTML = "";
+      document.getElementById("tapLabel").textContent = "اضغط +" + tapVal;
+      document.getElementById("tapBtn").classList.toggle("boosted", boosted);
+      const bBtn = document.getElementById("boostBtn");
+      if (boosted) { bBtn.disabled = true; bBtn.textContent = "⚡ مضاعف 2x نشط (" + Math.ceil((st.boostEnd - Date.now()) / 1000) + " ثانية)"; }
+      else { bBtn.disabled = false; bBtn.textContent = "⚡ مضاعفة النقر 2x لمدة دقيقة (شاهد إعلان)"; }
+      const box = document.getElementById("tasksContainer"); box.innerHTML = "";
       st.tasks.forEach(t => {
         const done = (st.user.completedTasks || []).includes(t.id);
-        const div = document.createElement("div");
-        div.className = "box";
+        const div = document.createElement("div"); div.className = "box";
         div.innerHTML = `<h4>${t.title}</h4><p style="color:#f5a623;font-weight:bold;margin:6px 0">+${t.reward} SHIB</p>` +
           (done ? `<button class="btn" disabled>تم الإنجاز ✅</button>` : `<button class="btn btn-blue" onclick="openTask('${t.url}')">اشتراك في القناة</button><button class="btn" onclick="checkTask('${t.id}')">تحقق واستلم المكافأة</button>`);
         box.appendChild(div);
       });
     }
-
     function openTask(url) { tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, "_blank"); }
-
     async function checkTask(taskId) {
       msg("جاري التحقق...");
       const r = await api("/api/task", { taskId });
       if (r.ok) { st.user.balance = r.balance; st.user.completedTasks = r.completedTasks; render(); msg("تم استلام المكافأة! 🎉"); }
       else msg(r.error || "فشل التحقق", true);
     }
-
     async function init() {
       try {
         const r = await api("/api/sync", { startParam: tg?.initDataUnsafe?.start_param || "" });
         if (!r.ok) return msg(r.error || "افتح التطبيق من تليجرام", true);
         st.user = r.user; st.tasks = r.tasks || []; st.cfg = r.cfg || st.cfg;
+        if (r.user.boostUntil > r.now) st.boostEnd = Date.now() + (r.user.boostUntil - r.now);
         render(); msg("متصل بنجاح ✅");
-        setInterval(() => { if (st.user && st.user.energy < st.cfg.MAX_ENERGY) { st.user.energy++; render(); } }, (st.cfg.ENERGY_REGEN_SEC || 2) * 1000);
+        setInterval(() => { if (st.user && st.user.energy < st.cfg.MAX_ENERGY) st.user.energy++; render(); }, 1000);
       } catch (e) { msg("خطأ في الاتصال بالسيرفر", true); }
     }
-
     document.getElementById("tapBtn").addEventListener("click", () => {
       if (!st.user || st.user.energy <= 0) return msg("نفدت الطاقة! شاهد إعلاناً.", true);
-      st.user.energy--; st.user.balance += st.cfg.TAP_REWARD; st.pending++; render();
+      st.user.energy--; st.user.balance += st.cfg.TAP_REWARD * (isBoosted() ? 2 : 1); st.pending++; render();
       tg?.HapticFeedback?.impactOccurred("light");
       clearTimeout(st.timer); st.timer = setTimeout(flushTaps, 600);
     });
-
     async function flushTaps() {
       if (st.pending <= 0 || st.syncing) return;
       const count = st.pending; st.pending = 0; st.syncing = true;
       try {
         const r = await api("/api/tap", { taps: count });
-        if (r.ok) { st.user.balance = r.balance + (st.pending * st.cfg.TAP_REWARD); st.user.energy = Math.max(0, r.energy - st.pending); render(); }
+        if (r.ok) { st.user.balance = r.balance + (st.pending * st.cfg.TAP_REWARD * (isBoosted() ? 2 : 1)); st.user.energy = Math.max(0, r.energy - st.pending); render(); }
       } finally { st.syncing = false; if (st.pending > 0) flushTaps(); }
     }
-
-    async function watchAd() {
+    async function watchAd(type = "reward") {
       if (!window.Adsgram) return msg("الإعلانات غير جاهزة", true);
       msg("جاري تحميل الإعلان...");
       try {
         await window.Adsgram.init({ blockId: BLOCK_ID }).show();
-        const r = await api("/api/ad");
-        if (r.ok) { st.user.balance = r.balance; st.user.energy = r.energy; render(); msg("تمت إضافة +500 SHIB وشحن الطاقة! 🎉"); }
-        else msg(r.error || "انتظر قليلاً", true);
-      } catch (e) { msg("لم يكتمل الإعلان", true); }
-    }
-
-    function copyRef() { if (st.user) { navigator.clipboard.writeText(BOT_LINK + st.user.id); msg("تم نسخ رابط الإحالة! 📋"); } }
-
-    async function withdraw() {
-      const method = document.getElementById("wMethod").value, wallet = document.getElementById("wAddress").value.trim(), amount = Number(document.getElementById("wAmount").value);
-      if (!wallet) return msg("أدخل معرف Binance Pay ID", true);
-      if (!amount || amount < 50000) return msg("الحد الأدنى 50,000 SHIB", true);
-      msg("جاري إرسال الطلب...");
-      const r = await api("/api/withdraw", { method, wallet, amount });
-      if (r.ok) { st.user.balance = r.balance; document.getElementById("wAmount").value = ""; render(); msg("تم إرسال طلب السحب بنجاح! ✅"); }
-      else msg(r.error || "فشل السحب", true);
-    }
-
-    function tab(name, el) {
-      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-      document.getElementById("sec-" + name).classList.add("active");
-      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-      el.classList.add("active");
-    }
-    init();
-          </script>
-          
+        const r = await api("/api/ad", { type });
+        if (r.ok) {
+          st.user.balance = r.balance; st.user.energy = r.energy;
+                 
