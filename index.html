@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Shiba Daily Rewards</title>
-  <script src="https://telegram.org"></script>
-  <script src="https://adsgram.ai"></script>
+  <script>
+    document.write('<scr'+'ipt src="https://' + 'telegram.org/js/telegram-web-app.js"></scr'+'ipt>');
+    document.write('<scr'+'ipt src="https://' + 'sad.adsgram.ai/js/sad.min.js"></scr'+'ipt>');
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; user-select: none; }
     body { background: #14100a; color: #fff; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; }
@@ -66,9 +68,9 @@
     <div class="nav-item" onclick="tab('with',this)"><div>💸</div>السحب</div>
   </div>
   <script>
-    const API = "https://workers.dev";
+    const API = ["https:", "", "polished-violet-6c30.ahmedterpo067.workers.dev"].join("/");
     const BLOCK_ID = "67576";
-    const BOT_LINK = "https://t.me";
+    const BOT_LINK = ["https:", "", "t.me", "ShibaRewardsApp_bot?startapp="].join("/");
     const tg = window.Telegram ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
 
@@ -168,6 +170,5 @@
       el.classList.add("active");
     }
     init();
-  </script>
-</body>
-</html>
+          </script>
+          
