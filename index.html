@@ -175,5 +175,33 @@
       if (!window.Adsgram) return msg("الإعلانات غير جاهزة", 1);
       msg("جاري تحميل الإعلان...");
       try {
-        await window.Adsgram.init({ blockId: BLOCK_ID }).show();
+        await window.Adsgram.init({ blockId: BLOCK_ID }).show();        const r = await api("/api/ad", { type });
+        if (r.ok) {
+          st.user.balance = r.balance;
+          st.user.energy = r.energy;
+          st.user.adsWatched = r.adsWatched || st.user.adsWatched;
+          if (type === "boost") st.boostEnd = Date.now() + 60000;
+          render();
+          msg(type === "boost" ? "تم تفعيل المضاعف 2x! ⚡" : "تمت إضافة +200 SHIB! 🎉");
+        } else msg(r.error || "انتظر قليلاً", 1);
+      } catch { msg("لم يكتمل الإعلان", 1); }
+    }
+    const copyRef = () => { if (st.user) { navigator.clipboard.writeText(BOT_LINK + st.user.id); msg("تم نسخ الرابط! 📋"); } };
+    async function withdraw() {
+      const method = $("wMethod").value, wallet = $("wAddress").value.trim(), amount = Number($("wAmount").value);
+      if (!wallet) return msg("أدخل معرف Binance Pay ID", 1);
+      if (!amount || amount < 100000) return msg("الحد الأدنى 100,000 SHIB", 1);
+      if ((st.user.adsWatched || 0) < 250) return msg("يجب مشاهدة 250 إعلاناً لتفعيل السحب", 1);
+      msg("جاري إرسال الطلب...");
+      try {
+        const r = await api("/api/withdraw", { method, wallet, amount });
+        if (r.ok) { st.user.balance = r.balance; $("wAmount").value = ""; render(); msg("تم إرسال الطلب! ✅"); }
+        else msg(r.error || "فشل السحب", 1);
+      } catch { msg("خطأ اتصال بالسيرفر", 1); }
+    }
+    init();
+  </script>
+</body>
+</html>
+
     
