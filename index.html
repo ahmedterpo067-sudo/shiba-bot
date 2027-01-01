@@ -153,5 +153,37 @@
         const r = await api("/api/tap", { taps: c });
         if (r && r.ok) { st.user.balance = r.balance + (st.pending * st.cfg.TAP_REWARD * (isB() ? 2 : 1)); st.user.energy = Math.max(0, r.energy - st.pending); render(); }
         else st.pending += c;
-      } catch { st.pending += c; }
+      } catch { st.pending += c; }      finally { st.syncing = false; if (st.pending > 0) flushTaps(); }
+    }
+    async function watchAd(type = "reward") {
+      if (!window.Adsgram) return msg("الإعلانات غير جاهزة", 1);
+      msg("جاري تحميل الإعلان...");
+      try {
+        await window.Adsgram.init({ blockId: BLOCK_ID }).show();
+        const r = await api("/api/ad", { type });
+        if (r && r.ok) {
+          st.user.balance = r.balance; st.user.energy = r.energy; st.user.adsWatched = r.adsWatched || st.user.adsWatched;
+          if (type === "boost") st.boostEnd = Date.now() + 60000;
+          render(); msg(type === "boost" ? "تم تفعيل المضاعف 2x! ⚡" : "تمت إضافة +200 SHIB! 🎉");
+        } else msg((r && r.error) || "انتظر قليلاً", 1);
+      } catch { msg("لم يكتمل الإعلان", 1); }
+    }
+    const copyRef = () => { if (st.user) { navigator.clipboard.writeText(BOT_LINK + st.user.id); msg("تم نسخ الرابط! 📋"); } };
+    async function withdraw() {
+      const method = $("wMethod").value, wallet = $("wAddress").value.trim(), amount = Number($("wAmount").value);
+      if (!wallet) return msg("أدخل معرف Binance Pay ID", 1);
+      if (!amount || amount < 100000) return msg("الحد الأدنى 100,000 SHIB", 1);
+      if ((st.user.adsWatched || 0) < 250) return msg("يجب مشاهدة 250 إعلاناً لتفعيل السحب", 1);
+      msg("جاري إرسال الطلب...");
+      try {
+        const r = await api("/api/withdraw", { method, wallet, amount });
+        if (r && r.ok) { st.user.balance = r.balance; $("wAmount").value = ""; render(); msg("تم إرسال الطلب! ✅"); }
+        else msg((r && r.error) || "فشل السحب", 1);
+      } catch { msg("خطأ اتصال بالسيرفر", 1); }
+    }
+    init();
+  </script>
+</body>
+</html>
+
     
