@@ -1,64 +1,13 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<title>Shiba Daily Rewards</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;user-select:none}
-body{background:#14100a;color:#fff;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between}
-.header{text-align:center;padding:18px 15px 6px}
-.balance{font-size:36px;font-weight:800;color:#f5a623;margin:4px 0}
-.usd{color:#aaa;font-size:13px}
-.section{display:none;flex:1;padding:12px;flex-direction:column;align-items:center;justify-content:center}
-.section.active{display:flex}
-.coin-btn{width:185px;height:185px;border-radius:50%;background:#e09619;border:8px solid #ffd166;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;margin:8px 0;transition:transform .08s}
-.coin-btn:active{transform:scale(.93)}
-.coin-btn.boosted{background:#d946ef;border-color:#f0abfc;box-shadow:0 0 25px rgba(217,70,239,.5)}
-.box{width:100%;max-width:360px;background:#1c1c1e;padding:14px;border-radius:16px;border:1px solid #333;margin-top:10px;text-align:center}
-.bar-bg{width:100%;height:10px;background:#333;border-radius:10px;overflow:hidden;margin:8px 0}
-.bar-fill{height:100%;background:#f5a623;width:100%;transition:width .2s}
-.btn{width:100%;padding:12px;border:none;border-radius:12px;background:#10b981;color:#fff;font-size:14px;font-weight:bold;cursor:pointer;margin-top:8px}
-.btn-blue{background:#2563eb}
-.btn-boost{background:linear-gradient(45deg,#9333ea,#db2777)}
-.btn:disabled{background:#444;color:#888;cursor:not-allowed}
-input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #444;background:#121212;color:#fff;margin-top:8px}
-.nav{display:flex;background:#161618;border-top:1px solid #2c2c2e;padding:8px 0}
-.nav-item{flex:1;text-align:center;color:#888;font-size:12px;cursor:pointer}
-.nav-item.active{color:#f5a623;font-weight:bold}
-#msg{color:#ffd166;font-size:13px;min-height:20px;margin-top:4px}
-</style>
-</head>
-<body>
-<div class="header">
-<p style="color:#aaa;font-size:13px">رصيدك الإجمالي (سحابي)</p>
-<div class="balance"><span id="bal">0</span> SHIB</div>
-<div class="usd" id="usdVal">≈ 0.00$</div>
-<div id="msg">جاري الاتصال...</div>
-</div>
-
-<div id="sec-tap" class="section active">
-<div class="coin-btn" id="tapBtn"><div style="font-size:62px">🐕</div><div id="tapLabel" style="font-size:18px;font-weight:bold">اضغط +2</div></div>
-<div class="box">
-<div style="display:flex;justify-content:space-between;font-weight:bold"><span>الطاقة</span><span><span id="eng">100</span>/<span id="maxEng">100</span></span></div>
-<div class="bar-bg"><div class="bar-fill" id="engBar"></div></div>
-<button class="btn" onclick="watchAd('reward')">🎬 شاهد إعلان (+200 SHIB + شحن الطاقة)</button>
-<button class="btn btn-boost" id="boostBtn" onclick="watchAd('boost')">⚡ مضاعفة النقر 2x لمدة دقيقة</button>
-<button class="btn btn-blue" id="dailyBtn" onclick="claimDaily()">🎁 مكافأة يومية +1000 SHIB</button>
-</div>
-</div>
-
-<div id="sec-tasks" class="section">
-<div class="box"><h4>🎬 إعلان مكافآت سريع</h4><p style="color:#f5a623;font-weight:bold;margin:6px 0">+200 SHIB + شحن الطاقة</p><button class="btn" onclick="watchAd('reward')">شاهد الإعلان الآن</button></div>
-<div id="tasksContainer" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
-</div>
-
-<div id="sec-ref" class="section">
-<div class="box"><h3>ادع أصدقاءك (+1000 SHIB)</h3><p style="color:#bbb;font-size:13px;margin:8px 0">إحالاتك: <b id="refCount">0</b> | أرباح الإحالات: <b id="refEarn">0</b> SHIB</p><button class="btn" onclick="copyRef()">نسخ رابط الإحالة</button></div>
-</div>
-
-<div id="sec-with" class="section">
-<div class="box">
-<h
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shiba</title><script src="https://telegram.org/js/telegram-web-app.js"></script><script src="https://sad.adsgram.ai/js/sad.min.js"></script><style>body{background:#14100a;color:#fff;font-family:system-ui;text-align:center;padding:12px}b{color:#f5a623}.coin{width:170px;height:170px;border-radius:50%;background:#e09619;border:8px solid #ffd166;font-size:60px;margin:10px auto;display:flex;align-items:center;justify-content:center;cursor:pointer}.btn{width:100%;padding:12px;border:0;border-radius:12px;background:#10b981;color:#fff;font-weight:bold;margin-top:8px}.b2{background:#2563eb}input{width:100%;padding:11px;border-radius:10px;border:1px solid #444;background:#121212;color:#fff;margin-top:8px}.box{background:#1c1c1e;padding:12px;border-radius:14px;margin-top:10px}</style></head><body><h3>🐕 Shiba Daily Rewards</h3><h1><span id="bal">0</span> SHIB</h1><div id="msg" style="color:#ffd166;font-size:13px">جاري الاتصال...</div><div class="coin" id="tap">🐕</div><div>الطاقة: <b id="eng">100</b>/100 | النقر: +2</div><div class="box"><button class="btn" onclick="ad()">🎬 إعلان +200 + شحن الطاقة</button><button class="btn b2" onclick="daily()">🎁 يومية +1000</button><button class="btn b2" onclick="task()">🎯 مهمة القناة +2000</button><button class="btn" onclick="ref()">👥 نسخ رابط الإحالة</button></div><div class="box"><h4>💸 سحب Binance Pay</h4><p style="font-size:12px;color:#aaa">الحد الأدنى 50,000</p><input id="wa" placeholder="Binance Pay ID"><input id="wn" type="number" placeholder="المبلغ"><button class="btn" onclick="wd()">تأكيد السحب</button></div><script>
+const API="https://polished-violet-6c30.ahmedterpo067.workers.dev";const tg=window.Telegram?window.Telegram.WebApp:null;if(tg){tg.ready();tg.expand();}
+function myId(){try{if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)return String(tg.initDataUnsafe.user.id)}catch{}return "";}
+let U=null,pend=0,sync=false;const $=i=>document.getElementById(i);const m=(t,e)=>{$("msg").style.color=e?"#ff6b6b":"#ffd166";$("msg").textContent=t;};
+async function api(p,b={}){b.userId=myId();const r=await fetch(API+p,{method:"POST",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":tg?tg.initData:""},body:JSON.stringify(b)});return r.json();}
+function render(){if(!U)return;$("bal").textContent=Number(U.balance).toLocaleString();$("eng").textContent=U.energy;}
+async function init(){try{const p=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)?tg.initDataUnsafe.start_param:"";const r=await api("/api/sync",{startParam:p});if(!r.ok)return m(r.error,1);U=r.user;render();m("متصل بنجاح ✅");setInterval(()=>{if(U&&U.energy<100){U.energy++;render();}},3000);}catch(e){m("خطأ: "+e.message,1);}}
+$("tap").onclick=()=>{if(!U||U.energy<=0)return m("نفدت الطاقة! شاهد إعلان",1);U.energy--;U.balance+=2;pend++;render();clearTimeout(window._t);window._t=setTimeout(flush,600);};
+async function flush(){if(!pend||sync)return;const c=pend;pend=0;sync=true;try{const r=await api("/api/tap",{taps:c});if(r.ok){U.balance=r.balance;U.energy=r.energy;render();}else pend+=c;}catch{pend+=c;}finally{sync=false;}}
+async function ad(){if(!window.Adsgram)return m("الإعلانات غير جاهزة",1);try{await window.Adsgram.init({blockId:"67576"}).show();const r=await api("/api/ad",{});if(r.ok){U.balance=r.balance;U.energy=r.energy;render();m("تمت +200 🎉");}}catch{m("لم يكتمل الإعلان",1);}}
+async function daily(){const r=await api("/api/daily",{});if(r.ok){U.balance=r.balance;render();m("تمت +1000 🎁");}else m(r.error,1);}
+async function task(){const r=await api("/api/task",{taskId:"join_channel"});if(r.ok){U.balance=r.balance;render();m("تمت +2000 🎉");}else m(r.error,1);}
+function ref(){if(U){navigator.clipboard.writeText("https://
